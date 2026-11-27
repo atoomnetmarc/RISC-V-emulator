@@ -10,7 +10,7 @@
 
 #include "RiscvEmulatorConfig.h"
 
-#if (RVE_E_ZIHINTNTL == 1)
+#if (RVE_E_Zihintntl == 1)
 
 #include <stdint.h>
 
@@ -25,7 +25,7 @@
 static inline void RiscvEmulatorNTLOperation(
     RiscvEmulatorState_t *state __attribute__((unused)),
     const uint16_t variant) {
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     state->instructionhandled = 1;
     RiscvEmulatorHookContext_t hc = {0};
     switch (variant) {
@@ -44,7 +44,7 @@ static inline void RiscvEmulatorNTLOperation(
     }
     hc.hook = HOOK_BEGIN;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintPlain(state, &hc);
 #endif

@@ -39,7 +39,7 @@ typedef struct __attribute__((packed)) {
     uint16_t funct6 : 6;
 } RiscvInstructionTypeIStystemCustom_t;
 
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
 typedef struct __attribute__((packed)) {
     uint8_t opcode : 7;
     uint8_t rd : 5;
@@ -89,7 +89,7 @@ static inline uint16_t RiscvEmulatorDecodeImm11_5Funct3(uint8_t imm11_5, uint8_t
     return (uint16_t)(((uint16_t)imm11_5 << 3) | (uint16_t)funct3);
 }
 
-#if (RVE_E_ZBB == 1)
+#if (RVE_E_Zbb == 1)
 /**
  * Combine imm and funct3 field of I-type instruction into a single switch key.
  */

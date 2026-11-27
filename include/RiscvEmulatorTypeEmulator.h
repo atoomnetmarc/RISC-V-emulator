@@ -47,16 +47,16 @@ typedef struct
      */
     uint8_t instructionexecuted;
 
-#if (RVE_E_ZALRSC == 1)
+#if (RVE_E_Zalrsc == 1)
     uint8_t reservationvalid;
     uint32_t reservationaddress;
 #endif
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     uint8_t instructionhandled;
 #endif
 
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
     /**
      * Set by WFI. The hart is parked until a locally enabled interrupt
      * (mip & mie) is pending. Cleared by RiscvEmulatorLoop().
@@ -69,7 +69,7 @@ typedef struct
      */
     uint8_t wfi_timeout;
 
-#if (RVE_E_ZICNTR == 1)
+#if (RVE_E_Zicntr == 1)
     /**
      * Set when the instruction writes mcycle or minstret. The write is the
      * final counter value, so the end-of-instruction increment is skipped.

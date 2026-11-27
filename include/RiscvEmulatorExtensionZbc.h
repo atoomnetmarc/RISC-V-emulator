@@ -10,7 +10,7 @@
 
 #include "RiscvEmulatorConfig.h"
 
-#if ((RVE_E_ZBC == 1) || (RVE_E_ZBKC == 1))
+#if ((RVE_E_Zbc == 1) || (RVE_E_Zbkc == 1))
 
 #include <stdint.h>
 
@@ -35,7 +35,7 @@ static inline void RiscvEmulatorCLMULOperation(
     const void *rs2,
     const uint16_t variant) {
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     state->instructionhandled = 1;
     RiscvEmulatorHookContext_t hc = {0};
     switch (variant) {
@@ -60,7 +60,7 @@ static inline void RiscvEmulatorCLMULOperation(
     hc.rs2name = RiscvEmulatorGetRegisterSymbolicName(rs2num);
     hc.rs2 = rs2;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintRType(state, &hc);
 #endif
@@ -104,10 +104,10 @@ static inline void RiscvEmulatorCLMULOperation(
 
     *(uint32_t *)rd = result;
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     hc.hook = HOOK_END;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintRType(state, &hc);
 #endif
 #endif

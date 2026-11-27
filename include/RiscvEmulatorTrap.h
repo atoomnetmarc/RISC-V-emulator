@@ -28,7 +28,7 @@
  * interrupt.
  */
 static inline void RiscvEmulatorTrapEnterMachine(RiscvEmulatorState_t *state __attribute__((unused)), uint32_t cause __attribute__((unused)), uint8_t isinterrupt __attribute__((unused))) {
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
     state->csr.mcause.interrupt = (uint8_t)(isinterrupt & 1u);
     state->csr.mcause.exceptioncode = (uint32_t)(cause & MCAUSE_EXCEPTION_CODE_MASK);
     state->csr.mepc = state->programcounter;
@@ -48,24 +48,24 @@ static inline void RiscvEmulatorTrapEnterMachine(RiscvEmulatorState_t *state __a
     }
 #endif
 
-#if ((RVE_E_HOOK == 1 || RVE_E_DISASM == 1) && RVE_E_ZICSR == 1)
+#if ((RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1) && RVE_E_Zicsr == 1)
     state->instructionhandled = 1;
     RiscvEmulatorHookContext_t hc = {0};
     hc.instruction = "_trap";
     RiscvEmulatorHook(state, &hc);
 #endif
-#if (RVE_E_DISASM == 1 && RVE_E_ZICSR == 1)
+#if (RVE_FEATURE_DISASM == 1 && RVE_E_Zicsr == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintTrap(state);
 #endif
 }
 
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
 /**
  * Enter a trap in supervisor mode: set scause, sepc, sstatus and stvec.
  */
 static inline void RiscvEmulatorTrapEnterSupervisor(RiscvEmulatorState_t *state, uint32_t cause, uint8_t isinterrupt) {
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
     state->csr.scause.interrupt = (uint8_t)(isinterrupt & 1u);
     state->csr.scause.exceptioncode = (uint32_t)(cause & MCAUSE_EXCEPTION_CODE_MASK);
     state->csr.sepc = state->programcounter;
@@ -84,13 +84,13 @@ static inline void RiscvEmulatorTrapEnterSupervisor(RiscvEmulatorState_t *state,
     }
 #endif
 
-#if ((RVE_E_HOOK == 1 || RVE_E_DISASM == 1) && RVE_E_ZICSR == 1)
+#if ((RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1) && RVE_E_Zicsr == 1)
     state->instructionhandled = 1;
     RiscvEmulatorHookContext_t hc = {0};
     hc.instruction = "_trap";
     RiscvEmulatorHook(state, &hc);
 #endif
-#if (RVE_E_DISASM == 1 && RVE_E_ZICSR == 1)
+#if (RVE_FEATURE_DISASM == 1 && RVE_E_Zicsr == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintTrap(state);
 #endif
@@ -114,8 +114,8 @@ static inline uint8_t RiscvEmulatorTrapDelegated(RiscvEmulatorState_t *state, ui
  * Enter a trap in machine or supervisor mode, depending on the delegation.
  */
 static inline void RiscvEmulatorTrapEnter(RiscvEmulatorState_t *state, uint32_t cause, uint8_t isinterrupt) {
-#if (RVE_E_ZICSR == 1)
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Zicsr == 1)
+#if (RVE_E_Sv32 == 1)
     if (RiscvEmulatorTrapDelegated(state, cause, isinterrupt) != 0) {
         state->csr.stval = (isinterrupt != 0) ? 0 : state->trap.tval;
         RiscvEmulatorTrapEnterSupervisor(state, cause, isinterrupt);
@@ -134,7 +134,7 @@ static inline void RiscvEmulatorTrapEnter(RiscvEmulatorState_t *state, uint32_t 
  * while the instruction was executing. Only one exception can be pending.
  */
 static inline void RiscvEmulatorTrap(RiscvEmulatorState_t *state) {
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
     if (state->trap.pending != 0) {
         RiscvEmulatorTrapEnter(state, state->trap.cause, 0);
 

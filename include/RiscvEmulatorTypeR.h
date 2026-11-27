@@ -24,7 +24,7 @@ typedef struct __attribute__((packed)) {
     uint8_t funct7 : 7;
 } RiscvInstructionTypeR_t;
 
-#if (RVE_E_ZBA == 1)
+#if (RVE_E_Zba == 1)
 /**
  * R-type instruction, but with helper field on funct3 for number if left shifts for shadd function.
  */
@@ -46,7 +46,7 @@ static inline uint16_t RiscvEmulatorDecodeFunct7Funct3(uint8_t funct7, uint8_t f
     return (uint16_t)(((uint16_t)funct7 << 3) | (uint16_t)funct3);
 }
 
-#if ((RVE_E_ZAAMO == 1) || (RVE_E_ZALRSC == 1))
+#if ((RVE_E_Zaamo == 1) || (RVE_E_Zalrsc == 1))
 /**
  * Atomic memory instruction.
  */
@@ -69,7 +69,7 @@ static inline uint8_t RiscvEmulatorDecodeFunct5Funct3(uint8_t funct5, uint8_t fu
 }
 #endif
 
-#if ((RVE_E_ZBB == 1) || (RVE_E_ZBKB == 1))
+#if ((RVE_E_Zbb == 1) || (RVE_E_Zbkb == 1))
 /**
  * Combine funct3, rs2 and funct7 field of R-type instruction into a single switch key.
  */

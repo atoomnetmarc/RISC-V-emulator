@@ -44,7 +44,7 @@
 // mask matches the fixed bits only: quadrant 01, funct3 011, bit 12 zero and
 // bits 6:2 zero. The rd field is ignored here and checked for oddness by the
 // decoder.
-#if ((RVE_E_ZCMOP == 1) && (RVE_E_C == 1))
+#if ((RVE_E_Zcmop == 1) && (RVE_E_C == 1))
 #define MASK_ZCMOP_CMOP    0xF07F
 #define PATTERN_ZCMOP_CMOP 0x6001
 #endif

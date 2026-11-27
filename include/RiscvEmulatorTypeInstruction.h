@@ -56,14 +56,14 @@ typedef union {
 #endif
 
     RiscvInstructionTypeR_t rtype;
-#if (RVE_E_ZBA)
+#if (RVE_E_Zba)
     RiscvInstructionTypeRShift_t rtypeshift;
 #endif
-#if ((RVE_E_ZAAMO == 1) || (RVE_E_ZALRSC == 1))
+#if ((RVE_E_Zaamo == 1) || (RVE_E_Zalrsc == 1))
     RiscvInstructionTypeRAtomicMemoryOperation_t rtypeatomicmemoryoperation;
 #endif
     RiscvInstructionTypeI_t itype;
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
     RiscvInstructionTypeICSR_t itypecsr;
     RiscvInstructionTypeICSRImm_t itypecsrimm;
 #endif

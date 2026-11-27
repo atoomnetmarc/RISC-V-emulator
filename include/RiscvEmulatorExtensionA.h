@@ -10,7 +10,7 @@
 
 #include "RiscvEmulatorConfig.h"
 
-#if ((RVE_E_ZAAMO == 1) || (RVE_E_ZALRSC == 1))
+#if ((RVE_E_Zaamo == 1) || (RVE_E_Zalrsc == 1))
 
 #include <stdint.h>
 
@@ -130,7 +130,7 @@ static inline void RiscvEmulatorAMOMAXU_W(
     }
 }
 
-#if (RVE_E_ZALRSC == 1)
+#if (RVE_E_Zalrsc == 1)
 /**
  * Load-reserved: load a word and register a reservation on the address.
  * rd = memory[address]; reservation = address
@@ -139,7 +139,7 @@ static inline void RiscvEmulatorLR_W(
     RiscvEmulatorState_t *state,
     void *rd,
     uint32_t address) {
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
     // A misaligned LR raises a load access fault before translation.
     if ((address & (sizeof(uint32_t) - 1)) != 0) {
         RiscvEmulatorRaiseException(state, MCAUSE_EXCEPTION_CODE_LOAD_ACCESS_FAULT, address);
@@ -175,7 +175,7 @@ static inline void RiscvEmulatorSC_W(
     void *rd,
     const void *rs2,
     uint32_t address) {
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
     // A misaligned SC raises a store/AMO access fault before translation.
     if ((address & (sizeof(uint32_t) - 1)) != 0) {
         RiscvEmulatorRaiseException(state, MCAUSE_EXCEPTION_CODE_STORE_ACCESS_FAULT, address);
@@ -236,7 +236,7 @@ static inline void RiscvEmulatorOpcodeAtomicMemoryOperation(RiscvEmulatorState_t
     uint8_t funct5 = state->instruction.rtypeatomicmemoryoperation.funct5;
     uint8_t funct5_3 = RiscvEmulatorDecodeFunct5Funct3(funct5, funct3);
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     const uint8_t funct5disasm = funct5;
     const char *instructionname = "unknown";
     switch (funct5disasm) {
@@ -291,27 +291,27 @@ static inline void RiscvEmulatorOpcodeAtomicMemoryOperation(RiscvEmulatorState_t
     hc.memorylocation = originaladdressrs1;
     hc.length = sizeof(uint32_t);
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintPlain(state, &hc);
 #endif
 #endif
 
-#if (RVE_E_ZAAMO == 1)
+#if (RVE_E_Zaamo == 1)
     // Word AMOs operate on sizeof(uint32_t) bytes.
     uint8_t amolength = sizeof(uint32_t);
     uint32_t loadedvalue = 0;
-#if (RVE_E_ZALRSC == 1)
+#if (RVE_E_Zalrsc == 1)
     uint8_t isamo = (funct5_3 != FUNCT5_FUNCT3_OPERATION_LR_W) && (funct5_3 != FUNCT5_FUNCT3_OPERATION_SC_W);
 #else
     uint8_t isamo = 1;
 #endif
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
     uint32_t physicaladdress = 0;
 #endif
     // LR and SC do their own load and store, so only an AMO loads here.
     if (isamo) {
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
         // An AMO is one store/AMO access. Translate once as a store/AMO access,
         // then do the physical load and store. A page fault is cause 15.
         if (!RiscvEmulatorTranslate(state, originaladdressrs1, RVE_SV32_ACCESS_STORE, &physicaladdress)) {
@@ -334,7 +334,7 @@ static inline void RiscvEmulatorOpcodeAtomicMemoryOperation(RiscvEmulatorState_t
 #endif
 
     switch (funct5_3) {
-#if (RVE_E_ZALRSC == 1)
+#if (RVE_E_Zalrsc == 1)
         case FUNCT5_FUNCT3_OPERATION_LR_W:
             if (rdnum != 0) {
                 RiscvEmulatorLR_W(state, rd, originaladdressrs1);
@@ -356,7 +356,7 @@ static inline void RiscvEmulatorOpcodeAtomicMemoryOperation(RiscvEmulatorState_t
             skipstore = 1;
             break;
 #endif
-#if (RVE_E_ZAAMO == 1)
+#if (RVE_E_Zaamo == 1)
         case FUNCT5_FUNCT3_OPERATION_AMOADD_W:
             RiscvEmulatorAMOADD_W(state, &loadedvalue, &originalvaluers2);
             break;
@@ -391,9 +391,9 @@ static inline void RiscvEmulatorOpcodeAtomicMemoryOperation(RiscvEmulatorState_t
             break;
     }
 
-#if (RVE_E_ZAAMO == 1)
+#if (RVE_E_Zaamo == 1)
     if (skipstore == 0) {
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
         if (!RiscvEmulatorStore(physicaladdress, &loadedvalue, amolength)) {
             RiscvEmulatorRaiseException(state, MCAUSE_EXCEPTION_CODE_STORE_ACCESS_FAULT, originaladdressrs1);
             return;
@@ -409,10 +409,10 @@ static inline void RiscvEmulatorOpcodeAtomicMemoryOperation(RiscvEmulatorState_t
     (void)skipstore;
 #endif
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     hc.hook = HOOK_END;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintPlain(state, &hc);
 #endif
 #endif

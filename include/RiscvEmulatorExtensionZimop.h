@@ -10,7 +10,7 @@
 
 #include "RiscvEmulatorConfig.h"
 
-#if (RVE_E_ZIMOP == 1)
+#if (RVE_E_Zimop == 1)
 
 #include <stdint.h>
 
@@ -26,7 +26,7 @@ static inline void RiscvEmulatorMOPR(
     const uint8_t rdnum,
     void *rd) {
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     state->instructionhandled = 1;
     RiscvEmulatorHookContext_t hc = {0};
     hc.instruction = "mop.r";
@@ -35,7 +35,7 @@ static inline void RiscvEmulatorMOPR(
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
     hc.rd = rd;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintPlain(state, &hc);
 #endif
@@ -47,10 +47,10 @@ static inline void RiscvEmulatorMOPR(
 
     *(uint32_t *)rd = 0;
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     hc.hook = HOOK_END;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintPlain(state, &hc);
 #endif
 #endif
@@ -65,7 +65,7 @@ static inline void RiscvEmulatorMOPRR(
     const uint8_t rdnum,
     void *rd) {
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     state->instructionhandled = 1;
     RiscvEmulatorHookContext_t hc = {0};
     hc.instruction = "mop.rr";
@@ -74,7 +74,7 @@ static inline void RiscvEmulatorMOPRR(
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
     hc.rd = rd;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintPlain(state, &hc);
 #endif
@@ -86,10 +86,10 @@ static inline void RiscvEmulatorMOPRR(
 
     *(uint32_t *)rd = 0;
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     hc.hook = HOOK_END;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintPlain(state, &hc);
 #endif
 #endif

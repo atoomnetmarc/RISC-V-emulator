@@ -10,7 +10,7 @@
 
 #include "RiscvEmulatorConfig.h"
 
-#if (RVE_E_ZBS == 1)
+#if (RVE_E_Zbs == 1)
 
 #include <stdint.h>
 
@@ -33,7 +33,7 @@ static inline void RiscvEmulatorBitOperation(
     const void *rs2,
     const uint16_t variant) {
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     state->instructionhandled = 1;
     RiscvEmulatorHookContext_t hc = {0};
     switch (variant) {
@@ -61,7 +61,7 @@ static inline void RiscvEmulatorBitOperation(
     hc.rs2name = RiscvEmulatorGetRegisterSymbolicName(rs2num);
     hc.rs2 = rs2;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintRType(state, &hc);
 #endif
@@ -92,10 +92,10 @@ static inline void RiscvEmulatorBitOperation(
 
     *(uint32_t *)rd = result;
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     hc.hook = HOOK_END;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintRType(state, &hc);
 #endif
 #endif
@@ -114,7 +114,7 @@ static inline void RiscvEmulatorBitOperationImmediate(
     const uint8_t shamt,
     const uint16_t variant) {
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     state->instructionhandled = 1;
     RiscvEmulatorHookContext_t hc = {0};
     switch (variant) {
@@ -142,7 +142,7 @@ static inline void RiscvEmulatorBitOperationImmediate(
     hc.immlength = sizeof(shamt);
     hc.immname = "shamt";
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintIType(state, &hc);
 #endif
@@ -173,10 +173,10 @@ static inline void RiscvEmulatorBitOperationImmediate(
 
     *(uint32_t *)rd = result;
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     hc.hook = HOOK_END;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintIType(state, &hc);
 #endif
 #endif

@@ -25,15 +25,15 @@
 #define IMM11_5_FUNCT3_IMMEDIATE_SLLI 0b0000000001
 #define IMM11_5_FUNCT3_IMMEDIATE_SRLI 0b0000000101
 #define IMM11_5_FUNCT3_IMMEDIATE_SRAI 0b0100000101
-#if (RVE_E_ZBB == 1)
+#if (RVE_E_Zbb == 1)
 #define IMM11_5_FUNCT3_IMMEDIATE_RORI 0b0110000101
 #endif
-#if (RVE_E_ZBKB == 1)
+#if (RVE_E_Zbkb == 1)
 #define IMM11_5_FUNCT3_IMMEDIATE_ZIP   0b0000100001
 #define IMM11_5_FUNCT3_IMMEDIATE_UNZIP 0b0000100101
 #endif
 
-#if (RVE_E_ZBB == 1)
+#if (RVE_E_Zbb == 1)
 #define IMM11_0_FUNCT3_IMMEDIATE_CLZ   0b011000000000001
 #define IMM11_0_FUNCT3_IMMEDIATE_CTZ   0b011000000001001
 #define IMM11_0_FUNCT3_IMMEDIATE_CPOP  0b011000000010001
@@ -42,11 +42,11 @@
 #define IMM11_0_FUNCT3_IMMEDIATE_ORCB  0b001010000111101
 #define IMM11_0_FUNCT3_IMMEDIATE_REV8  0b011010011000101
 #endif
-#if (RVE_E_ZBKB == 1)
+#if (RVE_E_Zbkb == 1)
 #define IMM11_0_FUNCT3_IMMEDIATE_BREV8 0b011010000111101
 #endif
 
-#if (RVE_E_ZBS == 1)
+#if (RVE_E_Zbs == 1)
 #define IMM11_5_FUNCT3_IMMEDIATE_BCLRI 0b0100100001
 #define IMM11_5_FUNCT3_IMMEDIATE_BEXTI 0b0100100101
 #define IMM11_5_FUNCT3_IMMEDIATE_BINVI 0b0110100001
@@ -61,7 +61,7 @@
 #define FUNCT3_LOAD_LBU 0b100
 #define FUNCT3_LOAD_LHU 0b101
 
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
 #define FUNCT3_CSR_CSRRW  0b001
 #define FUNCT3_CSR_CSRRS  0b010
 #define FUNCT3_CSR_CSRRC  0b011
@@ -70,7 +70,7 @@
 #define FUNCT3_CSR_CSRRCI 0b111
 #endif
 
-#if (RVE_E_ZIHINTPAUSE == 1)
+#if (RVE_E_Zihintpause == 1)
 #define FUNCT12_PAUSE 0b000000010000
 #endif
 
@@ -78,7 +78,7 @@
 // and a fixed bit pattern in the upper bits. The n field selects the
 // instruction variant but all variants behave the same. These masks match on
 // the fixed bits only.
-#if (RVE_E_ZIMOP == 1)
+#if (RVE_E_Zimop == 1)
 #define MASK_ZIMOP_MOPR     0xB3C07000
 #define PATTERN_ZIMOP_MOPR  0x81C04000
 #define MASK_ZIMOP_MOPRR    0xB2007000
@@ -94,7 +94,7 @@
 #define FUNCT12_WFI    0b000100000101
 
 // SFENCE.VMA: funct7 0x09, funct3 0, rd 0. rs1 and rs2 are operands.
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
 #define MASK_SFENCE_VMA    0xFE007FFF
 #define PATTERN_SFENCE_VMA 0x12000073
 #endif
@@ -102,6 +102,6 @@
 #define FUNCT3_FENCE 0b000
 #endif
 
-#if (RVE_E_ZIFENCEI == 1)
+#if (RVE_E_Zifencei == 1)
 #define FUNCT3_FENCEI 0b001
 #endif

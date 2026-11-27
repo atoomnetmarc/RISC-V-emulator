@@ -153,9 +153,9 @@ An unimplemented CSR is handled by the core as an illegal-instruction trap;
 there is no `RiscvEmulatorUnknownCSR` hook anymore.
 
 Every fetch, load and store goes through `RiscvEmulatorLoadVirtual()` or
-`RiscvEmulatorStoreVirtual()`. With `RVE_E_SV32=0` these are pass-through
+`RiscvEmulatorStoreVirtual()`. With `RVE_E_Sv32=0` these are pass-through
 wrappers around `RiscvEmulatorLoad` and `RiscvEmulatorStore`. With
-`RVE_E_SV32=1` they translate the virtual address through Sv32, split a
+`RVE_E_Sv32=1` they translate the virtual address through Sv32, split a
 page-crossing access into two chunks, and raise a page fault or access fault
 when the translation fails. The board still provides only the physical
 `RiscvEmulatorLoad` and `RiscvEmulatorStore`.
@@ -207,14 +207,14 @@ lib_deps =
 
 The emulator provides two independent, opt-in features for tapping into its inner workings:
 
-- **`RVE_E_HOOK`** — a generic weak hook called before and after every instruction. Use it for custom side effects: counting instructions, writing the mnemonic to an LCD, logging, etc.
-- **`RVE_E_DISASM`** — built-in disassembly rendering. When enabled, the emulator prints a human-readable trace of every instruction (mnemonic, operands, and results) via a weak `RiscvEmulatorDisasmPrintf` function that you override to choose the output channel.
+- **`RVE_FEATURE_HOOK`** — a generic weak hook called before and after every instruction. Use it for custom side effects: counting instructions, writing the mnemonic to an LCD, logging, etc.
+- **`RVE_FEATURE_DISASM`** — built-in disassembly rendering. When enabled, the emulator prints a human-readable trace of every instruction (mnemonic, operands, and results) via a weak `RiscvEmulatorDisasmPrintf` function that you override to choose the output channel.
 
 Both default to `0` (disabled). When disabled, none of the associated code is compiled in — zero code-size cost. They are fully independent: you can enable either, both, or neither.
 
-## Generic hook (`RVE_E_HOOK`)
+## Generic hook (`RVE_FEATURE_HOOK`)
 
-Enable with `-D RVE_E_HOOK=1`. Implement your own non-weak `RiscvEmulatorHook` to receive a `RiscvEmulatorHookContext_t` before (`hook == HOOK_BEGIN`) and after (`hook == HOOK_END`) every instruction:
+Enable with `-D RVE_FEATURE_HOOK=1`. Implement your own non-weak `RiscvEmulatorHook` to receive a `RiscvEmulatorHookContext_t` before (`hook == HOOK_BEGIN`) and after (`hook == HOOK_END`) every instruction:
 
 ```c
 void RiscvEmulatorHook(
@@ -234,9 +234,9 @@ Because a weak definition cannot be overridden in the same translation unit, als
 
 The context contains the instruction name, register numbers/pointers/names, immediate, memory location, and more. You choose how much to use.
 
-## Disassembly rendering (`RVE_E_DISASM`)
+## Disassembly rendering (`RVE_FEATURE_DISASM`)
 
-Enable with `-D RVE_E_DISASM=1`. The emulator then calls a set of built-in `static inline` rendering functions that format each instruction and emit text via a weak `RiscvEmulatorDisasmPrintf`. Override that function to route the output. Because a weak definition cannot be overridden in the same translation unit, also define `RVE_DISASM_PRINTF_OVERRIDE` before including the library:
+Enable with `-D RVE_FEATURE_DISASM=1`. The emulator then calls a set of built-in `static inline` rendering functions that format each instruction and emit text via a weak `RiscvEmulatorDisasmPrintf`. Override that function to route the output. Because a weak definition cannot be overridden in the same translation unit, also define `RVE_DISASM_PRINTF_OVERRIDE` before including the library:
 
 ```c
 #define RVE_DISASM_PRINTF_OVERRIDE 1
@@ -272,6 +272,6 @@ void RiscvEmulatorDisasmPrintf(const char *fmt, ...) {
 
 ### Combining both
 
-You can enable both `RVE_E_HOOK` and `RVE_E_DISASM`. The generic hook is called first (for your custom side effects), then the disassembly renderer prints the full trace. For example, on AVR you could write the mnemonic to a TFT via the hook while also emitting a full trace to UART via disassembly.
+You can enable both `RVE_FEATURE_HOOK` and `RVE_FEATURE_DISASM`. The generic hook is called first (for your custom side effects), then the disassembly renderer prints the full trace. For example, on AVR you could write the mnemonic to a TFT via the hook while also emitting a full trace to UART via disassembly.
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)

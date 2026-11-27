@@ -12,7 +12,7 @@
 
 #include "RiscvEmulatorConfig.h"
 
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
 
 /**
  * Supervisor Address Translation and Protection (satp) Register.

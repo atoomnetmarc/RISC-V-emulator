@@ -10,7 +10,7 @@
 
 #include "RiscvEmulatorConfig.h"
 
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
 
 #include "RiscvEmulatorDefine.h"
 #include "RiscvEmulatorTypeCSRMachineInformationRegister.h"
@@ -135,7 +135,7 @@
 #define RVE_CSR_MIP_STIP RVE_CSR_MIE_STI
 #define RVE_CSR_MIP_SEIP RVE_CSR_MIE_SEI
 
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
 #define RVE_CSR_MIE_WRITE_MASK (RVE_CSR_MIE_SSI | RVE_CSR_MIE_MSI | RVE_CSR_MIE_STI | RVE_CSR_MIE_MTI | RVE_CSR_MIE_SEI | RVE_CSR_MIE_MEI)
 #define RVE_CSR_MIP_WRITE_MASK (RVE_CSR_MIP_SSIP | RVE_CSR_MIP_STIP | RVE_CSR_MIP_SEIP)
 #else
@@ -189,7 +189,7 @@
 #define RVE_CSR_MSTATUS_TSR          (UINT32_C(1) << RVE_CSR_MSTATUS_TSR_SHIFT)
 #define RVE_CSR_MSTATUS_SD           (UINT32_C(1) << RVE_CSR_MSTATUS_SD_SHIFT)
 
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
 #define RVE_CSR_MSTATUS_WRITE_MASK (RVE_CSR_MSTATUS_SIE | RVE_CSR_MSTATUS_MIE | RVE_CSR_MSTATUS_SPIE | RVE_CSR_MSTATUS_MPIE | RVE_CSR_MSTATUS_SPP | RVE_CSR_MSTATUS_MPP_MASK | RVE_CSR_MSTATUS_MPRV | RVE_CSR_MSTATUS_SUM | RVE_CSR_MSTATUS_MXR | RVE_CSR_MSTATUS_TVM | RVE_CSR_MSTATUS_TW | RVE_CSR_MSTATUS_TSR)
 #else
 #define RVE_CSR_MSTATUS_WRITE_MASK (RVE_CSR_MSTATUS_MIE | RVE_CSR_MSTATUS_MPIE | RVE_CSR_MSTATUS_MPP_MASK)
@@ -219,7 +219,7 @@
  * without S-mode, the hypervisor extension or PMP enforcement, these are
  * read-only zero.
  */
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
 #define RVE_CSR_MEDELEG_WRITE_MASK (                                        \
     (UINT32_C(1) << MCAUSE_EXCEPTION_CODE_INSTRUCTION_ADDRESS_MISALIGNED) | \
     (UINT32_C(1) << MCAUSE_EXCEPTION_CODE_INSTRUCTION_ACCESS_FAULT) |       \
@@ -261,7 +261,7 @@
 #define RVE_CSR_MISA_I         (UINT32_C(1) << 8)
 #define RVE_CSR_MISA_U         (UINT32_C(1) << 20)
 
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
 #define RVE_CSR_MISA_S (UINT32_C(1) << 18)
 #else
 #define RVE_CSR_MISA_S UINT32_C(0)
@@ -369,7 +369,7 @@ typedef struct __attribute__((packed)) {
     // Machine Counter Setup
     uint32_t mcounteren; // Machine counter enable.
 
-#if (RVE_E_ZICNTR == 1)
+#if (RVE_E_Zicntr == 1)
     uint64_t cycle;        // Machine cycle counter.
     uint64_t time;         // Machine real-time counter.
     uint64_t instret;      // Machine instructions-retired counter.

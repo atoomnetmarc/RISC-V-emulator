@@ -28,7 +28,7 @@ typedef enum {
     RVE_SV32_ACCESS_STORE = 2,
 } RiscvEmulatorSv32Access_t;
 
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
 
 /**
  * Sv32 page-table entry bits.
@@ -199,7 +199,7 @@ static inline bool RiscvEmulatorTranslate(RiscvEmulatorState_t *state, uint32_t 
  * physical access raises a fault and returns false.
  */
 static inline bool RiscvEmulatorLoadVirtual(RiscvEmulatorState_t *state, uint32_t virtualaddress, void *destination, uint8_t length, RiscvEmulatorSv32Access_t access) {
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
     uint32_t offset = virtualaddress & RVE_SV32_PAGE_MASK;
     uint8_t firstlength = length;
 
@@ -243,7 +243,7 @@ static inline bool RiscvEmulatorLoadVirtual(RiscvEmulatorState_t *state, uint32_
  * physical access raises a fault and returns false.
  */
 static inline bool RiscvEmulatorStoreVirtual(RiscvEmulatorState_t *state, uint32_t virtualaddress, const void *source, uint8_t length, RiscvEmulatorSv32Access_t access) {
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
     uint32_t offset = virtualaddress & RVE_SV32_PAGE_MASK;
     uint8_t firstlength = length;
 

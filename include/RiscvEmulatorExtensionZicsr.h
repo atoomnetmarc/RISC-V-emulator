@@ -10,7 +10,7 @@
 
 #include "RiscvEmulatorConfig.h"
 
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
 
 #include <stdint.h>
 
@@ -55,7 +55,7 @@ static inline uint32_t RiscvEmulatorCSRWriteMask(RiscvEmulatorState_t *state __a
         case RVE_CSR_MENVCFG:
             value &= RVE_CSR_MENVCFG_WRITE_MASK;
             break;
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
         case RVE_CSR_SSTATUS: {
             // sstatus is a view on mstatus: keep the M-mode bits, including
             // TSR, TVM, TW and MPRV.
@@ -140,7 +140,7 @@ static inline uint32_t RiscvEmulatorCSRReadMask(RiscvEmulatorState_t *state __at
         case RVE_CSR_MIP:
             value |= state->csr.mip_platform | state->csr.mip_platform_software;
             break;
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
         case RVE_CSR_SSTATUS:
             value &= RVE_CSR_SSTATUS_READ_MASK;
             break;
@@ -173,13 +173,13 @@ static inline uint32_t RiscvEmulatorCSRReadMask(RiscvEmulatorState_t *state __at
  * pc = mepc
  */
 static inline void RiscvEmulatorMRET(RiscvEmulatorState_t *state) {
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     state->instructionhandled = 1;
     RiscvEmulatorHookContext_t hc = {0};
     hc.instruction = "mret";
     hc.hook = HOOK_BEGIN;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintPlain(state, &hc);
 #endif
@@ -204,29 +204,29 @@ static inline void RiscvEmulatorMRET(RiscvEmulatorState_t *state) {
 
     state->programcounternext = RiscvEmulatorCSRReadMask(state, RVE_CSR_MEPC, state->csr.mepc);
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     hc.hook = HOOK_END;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintPlain(state, &hc);
 #endif
 #endif
 }
 
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
 /**
  * Supervisor return: return from a trap in supervisor mode by restoring
  * sstatus and jumping to sepc.
  * pc = sepc
  */
 static inline void RiscvEmulatorSRET(RiscvEmulatorState_t *state) {
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     state->instructionhandled = 1;
     RiscvEmulatorHookContext_t hc = {0};
     hc.instruction = "sret";
     hc.hook = HOOK_BEGIN;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintPlain(state, &hc);
 #endif
@@ -254,10 +254,10 @@ static inline void RiscvEmulatorSRET(RiscvEmulatorState_t *state) {
 
     state->programcounternext = RiscvEmulatorCSRReadMask(state, RVE_CSR_SEPC, state->csr.sepc);
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     hc.hook = HOOK_END;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintPlain(state, &hc);
 #endif
 #endif
@@ -285,7 +285,7 @@ static inline void *RiscvEmulatorGetCSRAddress(RiscvEmulatorState_t *state, cons
         return NULL;
     }
 
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
     // TVM makes satp inaccessible in S-mode.
     if ((csr == RVE_CSR_SATP) && (state->csr.mstatus.tvm != 0) && (state->privilege == 1)) {
         RiscvEmulatorRaiseException(state,
@@ -334,7 +334,7 @@ static inline void *RiscvEmulatorGetCSRAddress(RiscvEmulatorState_t *state, cons
         case RVE_CSR_MCOUNTEREN:
             address = &state->csr.mcounteren;
             break;
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
         case RVE_CSR_MENVCFG:
             address = &state->csr.menvcfg;
             break;
@@ -386,7 +386,7 @@ static inline void *RiscvEmulatorGetCSRAddress(RiscvEmulatorState_t *state, cons
             address = &state->csr.mnstatus;
             break;
 
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
         // Supervisor Trap Setup
         case RVE_CSR_SSTATUS:
             address = &state->csr.mstatus;
@@ -427,7 +427,7 @@ static inline void *RiscvEmulatorGetCSRAddress(RiscvEmulatorState_t *state, cons
             address = &state->csr.satp;
             break;
 
-#if (RVE_E_ZICNTR == 1)
+#if (RVE_E_Zicntr == 1)
         // User counters are read-only shadows of the machine counters.
         case RVE_CSR_CYCLE:
             csrflags = RVE_CSR_F_READONLY;
@@ -500,7 +500,7 @@ static inline void *RiscvEmulatorGetCSRAddress(RiscvEmulatorState_t *state, cons
             return NULL;
     }
 
-#if (RVE_E_ZICNTR == 1)
+#if (RVE_E_Zicntr == 1)
     // Counter access requires the matching mcounteren bit; U-mode also
     // requires the matching scounteren bit.
     if (state->privilege < 3) {
@@ -527,7 +527,7 @@ static inline void *RiscvEmulatorGetCSRAddress(RiscvEmulatorState_t *state, cons
             *flags = 0;
             return NULL;
         }
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
         if ((state->privilege == 0) && (counterenable != 0) && ((state->csr.scounteren & counterenable) == 0)) {
             RiscvEmulatorRaiseException(state,
                                         MCAUSE_EXCEPTION_CODE_ILLEGAL_INSTRUCTION, state->instruction.value);
@@ -598,7 +598,7 @@ static inline uint8_t RiscvEmulatorCSR(
         return 1;
     }
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     state->instructionhandled = 1;
     RiscvEmulatorHookContext_t hc = {0};
     const char *instructionname;
@@ -640,7 +640,7 @@ static inline uint8_t RiscvEmulatorCSR(
     hc.csrname = RiscvEmulatorGetCSRName(csrnum);
     hc.csr = csr;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintCSR(state, &hc);
 #endif
@@ -680,7 +680,7 @@ static inline uint8_t RiscvEmulatorCSR(
             newvalue = oldvalue & ~value;
         }
         *(uint32_t *)csr = RiscvEmulatorCSRWriteMask(state, csrnum, newvalue);
-#if (RVE_E_ZICNTR == 1)
+#if (RVE_E_Zicntr == 1)
         // A write to mcycle or minstret is the final counter value.
         if ((csrnum == RVE_CSR_MCYCLE) || (csrnum == RVE_CSR_MINSTRET) || (csrnum == RVE_CSR_MCYCLEH) || (csrnum == RVE_CSR_MINSTRETH)) {
             state->counterwritten = 1;
@@ -688,10 +688,10 @@ static inline uint8_t RiscvEmulatorCSR(
 #endif
     }
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     hc.hook = HOOK_END;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintCSR(state, &hc);
 #endif
 #endif

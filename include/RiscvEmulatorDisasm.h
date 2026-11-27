@@ -29,7 +29,7 @@
 #define RVE_DISASM_FMT(s) (s)
 #endif
 
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
 
 /**
  * Weak output function. Consumers override this to route disassembly output
@@ -429,14 +429,14 @@ static inline void RiscvEmulatorDisasmPrintCLwsp(
     }
 }
 
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
 /**
  * Trap. Reads state->csr directly: mcause, mtval, mstatus, mepc, pc.
  * Called once (no BEGIN/END distinction).
  */
 static inline void RiscvEmulatorDisasmPrintTrap(
     const RiscvEmulatorState_t *state) {
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
     if (state->privilege == 1) {
         const char *causedescription = RiscvEmulatorGetMcauseException(
             state->csr.scause.interrupt,

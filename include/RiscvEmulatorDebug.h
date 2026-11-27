@@ -86,7 +86,7 @@ static inline const char *RiscvEmulatorGetRegisterSymbolicName(const uint8_t r) 
     }
 }
 
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
 #include "RiscvEmulatorTypeCSR.h"
 
 /**
@@ -203,7 +203,7 @@ static inline const char *RiscvEmulatorGetCSRName(const uint16_t csr) {
             break;
 
             // Supervisor Trap Setup
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
         case RVE_CSR_SSTATUS:
             name = "sstatus";
             break;

@@ -10,7 +10,7 @@
 
 #include "RiscvEmulatorConfig.h"
 
-#if ((RVE_E_ZCB == 1) && (RVE_E_C == 1))
+#if ((RVE_E_Zcb == 1) && (RVE_E_C == 1))
 
 #include <stdint.h>
 
@@ -62,7 +62,7 @@ static inline void RiscvEmulatorC_LoadOperation(
 
     uint32_t memorylocation = *(const uint32_t *)rs1 + offset;
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     state->instructionhandled = 1;
     RiscvEmulatorHookContext_t hc = {0};
     switch (imm5_3) {
@@ -90,7 +90,7 @@ static inline void RiscvEmulatorC_LoadOperation(
     hc.memorylocation = memorylocation;
     hc.length = length;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintLoad(state, &hc);
 #endif
@@ -112,10 +112,10 @@ static inline void RiscvEmulatorC_LoadOperation(
 
     *(uint32_t *)rd = loadedvalue;
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     hc.hook = HOOK_END;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintLoad(state, &hc);
 #endif
 #endif
@@ -164,7 +164,7 @@ static inline void RiscvEmulatorC_StoreOperation(
 
     uint32_t memorylocation = *(const uint32_t *)rs1 + offset;
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     state->instructionhandled = 1;
     RiscvEmulatorHookContext_t hc = {0};
     switch (imm5_3) {
@@ -188,7 +188,7 @@ static inline void RiscvEmulatorC_StoreOperation(
     hc.memorylocation = memorylocation;
     hc.length = length;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintStore(state, &hc);
 #endif
@@ -198,10 +198,10 @@ static inline void RiscvEmulatorC_StoreOperation(
         return;
     }
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     hc.hook = HOOK_END;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintStore(state, &hc);
 #endif
 #endif
@@ -217,14 +217,14 @@ static inline void RiscvEmulatorC_RdOperation(
     void *rd,
     const uint8_t variant) {
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     state->instructionhandled = 1;
     RiscvEmulatorHookContext_t hc = {0};
     switch (variant) {
         case RS2P_ZCB_ZEXTB:
             hc.instruction = "c.zext.b";
             break;
-#if (RVE_E_ZBB == 1)
+#if (RVE_E_Zbb == 1)
         case RS2P_ZCB_SEXTB:
             hc.instruction = "c.sext.b";
             break;
@@ -247,7 +247,7 @@ static inline void RiscvEmulatorC_RdOperation(
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
     hc.rd = rd;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintIType(state, &hc);
 #endif
@@ -257,7 +257,7 @@ static inline void RiscvEmulatorC_RdOperation(
         case RS2P_ZCB_ZEXTB:
             *(uint32_t *)rd &= 0xFF;
             break;
-#if (RVE_E_ZBB == 1)
+#if (RVE_E_Zbb == 1)
         case RS2P_ZCB_SEXTB:
             if (*(uint32_t *)rd & 0x80) {
                 *(uint32_t *)rd |= 0xFFFFFF00;
@@ -284,10 +284,10 @@ static inline void RiscvEmulatorC_RdOperation(
             return;
     }
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     hc.hook = HOOK_END;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintIType(state, &hc);
 #endif
 #endif
@@ -304,7 +304,7 @@ static inline void RiscvEmulatorC_MUL(
     const uint8_t rs2num __attribute__((unused)),
     const void *rs2) {
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     state->instructionhandled = 1;
     RiscvEmulatorHookContext_t hc = {0};
     hc.instruction = "c.mul";
@@ -316,7 +316,7 @@ static inline void RiscvEmulatorC_MUL(
     hc.rs2name = RiscvEmulatorGetRegisterSymbolicName(rs2num);
     hc.rs2 = rs2;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintRType(state, &hc);
 #endif
@@ -324,10 +324,10 @@ static inline void RiscvEmulatorC_MUL(
 
     *(uint32_t *)rd = *(uint32_t *)rd * *(const uint32_t *)rs2;
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     hc.hook = HOOK_END;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintRType(state, &hc);
 #endif
 #endif

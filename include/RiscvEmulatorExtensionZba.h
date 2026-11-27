@@ -8,7 +8,7 @@
 #ifndef RiscvEmulatorExtensionZba_H_
 #define RiscvEmulatorExtensionZba_H_
 
-#if (RVE_E_ZBA == 1)
+#if (RVE_E_Zba == 1)
 
 #include <stdint.h>
 
@@ -31,7 +31,7 @@ static inline void RiscvEmulatorSHADD(
 
     uint8_t funct3_shifts = state->instruction.rtypeshift.funct3_shifts;
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     state->instructionhandled = 1;
     RiscvEmulatorHookContext_t hc = {0};
     hc.instruction = "shadd";
@@ -46,7 +46,7 @@ static inline void RiscvEmulatorSHADD(
     hc.rs2name = RiscvEmulatorGetRegisterSymbolicName(rs2num);
     hc.rs2 = rs2;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintRType(state, &hc);
 #endif
@@ -58,10 +58,10 @@ static inline void RiscvEmulatorSHADD(
 
     *(uint32_t *)rd = *(const uint32_t *)rs2 + (*(const uint32_t *)rs1 << funct3_shifts);
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     hc.hook = HOOK_END;
     RiscvEmulatorHook(state, &hc);
-#if (RVE_E_DISASM == 1)
+#if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintRType(state, &hc);
 #endif
 #endif

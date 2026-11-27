@@ -36,7 +36,7 @@ static inline void RiscvEmulatorInit(RiscvEmulatorState_t *state, uint32_t ram_l
     // Initialize X0.
     state->reg.Zero = 0;
 
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
     // The hart starts running, not waiting.
     state->waiting = 0;
 
@@ -64,7 +64,7 @@ static inline void RiscvEmulatorInit(RiscvEmulatorState_t *state, uint32_t ram_l
  * Returns non-zero when the hart is parked in WFI.
  */
 static inline uint8_t RiscvEmulatorIsWaiting(const RiscvEmulatorState_t *state) {
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
     return state->waiting;
 #else
     (void)state;
@@ -79,18 +79,18 @@ static inline void RiscvEmulatorLoop(RiscvEmulatorState_t *state) {
 
     state->instructionexecuted = 0;
 
-#if (RVE_E_HOOK == 1 || RVE_E_DISASM == 1)
+#if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     // Detect if the executed instruction was handled by a hook or disassembly.
     state->instructionhandled = 0;
 #endif
 
     state->programcounter = state->programcounternext;
 
-#if (RVE_E_ZICNTR == 1)
+#if (RVE_E_Zicntr == 1)
     state->counterwritten = 0;
 #endif
 
-#if (RVE_E_ZICSR == 1)
+#if (RVE_E_Zicsr == 1)
     // WFI wake-up. The spec requires resuming on a locally enabled pending
     // interrupt regardless of mstatus.mie (machine.adoc:2718). The platform
     // declares WFI_FINITE, so the hart also resumes after one idle iteration.
@@ -100,7 +100,7 @@ static inline void RiscvEmulatorLoop(RiscvEmulatorState_t *state) {
                 state->wfi_timeout--;
                 if (state->wfi_timeout == 0) {
                     state->waiting = 0;
-#if (RVE_E_ZICNTR == 1)
+#if (RVE_E_Zicntr == 1)
                     state->csr.cycle++;
 #endif
                 }
@@ -121,7 +121,7 @@ static inline void RiscvEmulatorLoop(RiscvEmulatorState_t *state) {
     {
         uint32_t pending = (state->csr.mip.mip | state->csr.mip_platform | state->csr.mip_platform_software) & state->csr.mie.mie;
         uint32_t cause = 0;
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
         static const uint8_t causes[] = {11, 3, 7, 9, 1, 5};
 #else
         static const uint8_t causes[] = {11, 3, 7};
@@ -132,7 +132,7 @@ static inline void RiscvEmulatorLoop(RiscvEmulatorState_t *state) {
                 if ((pending & (UINT32_C(1) << candidate)) == 0) {
                     continue;
                 }
-#if (RVE_E_SV32 == 1)
+#if (RVE_E_Sv32 == 1)
                 uint8_t delegated = (uint8_t)((state->csr.mideleg.interrupts >> candidate) & 1u);
 #else
                 uint8_t delegated = 0;
@@ -151,7 +151,7 @@ static inline void RiscvEmulatorLoop(RiscvEmulatorState_t *state) {
         }
         if (cause != 0) {
             RiscvEmulatorTrapEnter(state, cause, 1);
-#if (RVE_E_ZICNTR == 1)
+#if (RVE_E_Zicntr == 1)
             state->csr.cycle++;
 #if defined(RVE_TIME_SOURCE)
             state->csr.time = RVE_TIME_SOURCE(state);
@@ -274,7 +274,7 @@ static inline void RiscvEmulatorLoop(RiscvEmulatorState_t *state) {
             case OPCODE32_MISCMEM:
                 RiscvEmulatorOpcodeMiscMem(state, funct3);
                 break;
-#if ((RVE_E_ZAAMO == 1) || (RVE_E_ZALRSC == 1))
+#if ((RVE_E_Zaamo == 1) || (RVE_E_Zalrsc == 1))
             case OPCODE32_ATOMICMEMORYOPERATION:
                 RiscvEmulatorOpcodeAtomicMemoryOperation(state, rdnum, rd, rs1num, rs1, rs2num, rs2, funct3);
                 break;
@@ -285,7 +285,7 @@ static inline void RiscvEmulatorLoop(RiscvEmulatorState_t *state) {
         }
     }
 
-#if (RVE_E_ZICNTR == 1)
+#if (RVE_E_Zicntr == 1)
     // Update the counters. Zicntr implies Zicsr, so the CSR struct always
     // exists when this extension is enabled. A write to mcycle or minstret
     // is the final value, so the writing instruction does not increment the
