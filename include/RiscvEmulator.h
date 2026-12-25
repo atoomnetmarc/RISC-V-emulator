@@ -126,7 +126,7 @@ static inline void RiscvEmulatorLoop(RiscvEmulatorState_t *state) {
 #else
         static const uint8_t causes[] = {11, 3, 7};
 #endif
-        for (uint8_t pass = 0; (pass < 2) && (cause == 0); pass++) {
+        for (uint8_t pass = 0; (pass < 2) && (pending != 0) && (cause == 0); pass++) {
             for (uint8_t i = 0; i < sizeof(causes); i++) {
                 uint32_t candidate = causes[i];
                 if ((pending & (UINT32_C(1) << candidate)) == 0) {
