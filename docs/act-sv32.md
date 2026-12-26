@@ -14,15 +14,15 @@ The coverpoints are `coverpoints/priv/S_coverage.svh`, `coverpoints/priv/Svade_c
 
 ## Harness
 
-- `act4` commit `1c3e9f2a` with the per-chunk trap signature counts and one temporary trap-handler-width patch. A global `TRAP_SIGUPD_COUNT` cannot serve both the small interrupt tests and the large `medeleg` walk; upstream #2505 sizes the region per test chunk.
+- The harness uses `act4` commit `1c3e9f2a` with one temporary patch for the trap handler width. This commit sizes the trap signature region per test chunk (upstream #2505). One global `TRAP_SIGUPD_COUNT` cannot serve both the small interrupt tests and the large `medeleg` walk.
 - The container applies only the trap-handler patch. The patch fixes a framework bug that affects tests outside the excluded suites.
-- `link.ld` places `.text.rvmodel` directly after `.text.rvtest`, ahead of `.rodata` and `.data`. The signature in `.data` pushes `.text.rvmodel` beyond the `R_RISCV_JAL` range for `InterruptsS-00`; the reorder keeps the call in range without an ACT source patch.
-- `gen_core.py` sets `fs_legal_states` and `vs_legal_states` to `ExtContext_Off` when F and V are absent, so the reference config does not declare features the DUT lacks.
+- `link.ld` places `.text.rvmodel` directly after `.text.rvtest`, before `.rodata` and `.data`. Otherwise the signature in `.data` pushes `.text.rvmodel` out of `R_RISCV_JAL` range for `InterruptsS-00`. With this order the call stays in range without an ACT source patch.
+- `gen_core.py` sets `fs_legal_states` and `vs_legal_states` to `ExtContext_Off` when F and V are absent, so the reference config does not declare features that the device under test (DUT) lacks.
 - The `-t` trap trace is the primary diagnostic for the `Sv_Exceptions` group: it logs every trap with `scause`, `sepc` and `stval`, so the first unexpected trap is visible without the console.
 
 ## The U-mode exclusion
 
-The boot identity map is not user accessible. Tests that run U-mode code without `begin_sv_test` trap-loop in the reference model. The Sv32 environments exclude these tests through `# act-exclude-extensions` in the `.ini`:
+User mode cannot access the boot identity map. Tests that run U-mode code without `begin_sv_test` therefore trap endlessly in the reference model. The Sv32 environments exclude these tests through `# act-exclude-extensions` in the `.ini`:
 
 - `Exceptions` (the whole suite)
 - `Sstvala_s` and `Sstvala_u`

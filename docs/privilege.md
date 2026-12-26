@@ -33,7 +33,16 @@ OpenSBI sets `mcounteren` to 0x7 before it enters S-mode, so S-mode can read `cy
 
 ## SRET
 
-`SRET` restores `SIE` from `SPIE`, sets `SPIE`, clears `SPP`, sets the privilege from `SPP` and jumps to `sepc`. `SRET` raises an illegal-instruction exception when the active privilege is below S-mode, or when `mstatus.TSR` is set and the active privilege is S-mode.
+`SRET` does the following:
+
+1. Set the privilege from `SPP`, then clear `SPP`.
+2. Restore `SIE` from `SPIE`, then set `SPIE`.
+3. Jump to `sepc`.
+
+`SRET` raises an illegal-instruction exception in these cases:
+
+- The active privilege is below S-mode.
+- `mstatus.TSR` is set and the active privilege is S-mode.
 
 ## SFENCE.VMA and satp
 
@@ -45,4 +54,8 @@ OpenSBI sets `mcounteren` to 0x7 before it enters S-mode, so S-mode can read `cy
 
 ## ECALL
 
-`ECALL` from U-mode raises cause 8 and follows `medeleg`. `ECALL` from S-mode raises cause 9 and follows `medeleg`; bit 9 is not delegated, so the trap enters M-mode. OpenSBI handles the call there. `ECALL` from M-mode raises cause 11.
+| `ECALL` from | Cause | Handled in |
+| :-- | --: | :-- |
+| U-mode | 8 | S-mode when `medeleg` bit 8 is set, otherwise M-mode |
+| S-mode | 9 | M-mode, by OpenSBI; bit 9 cannot be delegated |
+| M-mode | 11 | M-mode |

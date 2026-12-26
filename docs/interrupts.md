@@ -2,7 +2,16 @@
 
 ## mip and mie
 
-`mip` and `mie` gain bits 1 (SSIP), 3 (MSIP), 5 (STIP), 7 (MTIP), 9 (SEIP) and 11 (MEIP). `mip.SSIP`, `mip.STIP` and `mip.SEIP` are writable. `mip.MSIP`, `mip.MTIP` and `mip.MEIP` are read-only. `mip.MSIP` is set by the CLINT `MSIP` register, `mip.MTIP` by the CLINT `mtimecmp` register and `mip.MEIP` by the platform interrupt controller.
+`mip` and `mie` have these bits:
+
+| Bit | Name | Access in `mip` | Set by |
+| --: | :-- | :-- | :-- |
+| 1 | SSIP | writable | software |
+| 3 | MSIP | read-only | CLINT `MSIP` register |
+| 5 | STIP | writable | software |
+| 7 | MTIP | read-only | CLINT `mtimecmp` register |
+| 9 | SEIP | writable | software or the platform |
+| 11 | MEIP | read-only | platform interrupt controller |
 
 `mip.SEIP` is split into a software-writable bit and a platform signal. A read returns the OR and a write only changes the software bit. `sip.SEIP` is read-only.
 
@@ -18,7 +27,17 @@ The board also has a memory-mapped simple interrupt generator at `0x0C400000` fo
 
 ## Priority and selection
 
-The interrupt selection checks the non-delegated interrupts first, then the delegated ones, because interrupts to M-mode take priority over interrupts to S-mode. Within each group the priority is MEI, MSI, MTI, SEI, SSI, STI. A delegated interrupt enters S-mode through `stvec`, `scause`, `sepc` and `sstatus` only when the active privilege is S-mode with `sstatus.SIE` set or U-mode; it never enters M-mode.
+The core selects an interrupt in this order:
+
+1. The non-delegated interrupts, because interrupts to M-mode take priority over interrupts to S-mode.
+2. The delegated interrupts.
+
+Within each group the priority is MEI, MSI, MTI, SEI, SSI, STI.
+
+A delegated interrupt never enters M-mode. It enters S-mode through `stvec`, `scause`, `sepc` and `sstatus`, and only in one of these cases:
+
+- The active privilege is U-mode.
+- The active privilege is S-mode and `sstatus.SIE` is set.
 
 ## ACT macros
 

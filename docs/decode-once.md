@@ -10,7 +10,7 @@ Every subsequent field read is a bitfield extraction from RAM.
 
 On AVR each 32-bit read costs multiple `ld` plus shift/mask instructions.
 
-The compiler cannot reliably CSE these reads across call boundaries, because `state` is a pointer and callees may alias it.
+The compiler cannot reliably merge these reads (common subexpression elimination) across call boundaries, because `state` is a pointer and callees may alias it.
 
 Repeated field reads therefore become real, repeated decodes in the generated assembly.
 
@@ -19,9 +19,9 @@ Repeated field reads therefore become real, repeated decodes in the generated as
 1. Decode each needed field once into a local variable.
 2. Pass the decoded value down to callees as a function argument.
 3. Never re-read `state->instruction.*` inside instruction handlers.
-4. Always use the fields of the instruction decoder struct/union to extract values. Manual bit logic is forbidden. Do not write `& 0b11111`, `>> 5`, or re-shift and re-mask already decoded fields. If a value is not directly available as a field, add or use the appropriate decoder struct/union (e.g. `RiscvInstructionTypeSDecoderImm_u`, `RiscvInstructionTypeBDecoderImm_u`, `RiscvInstructionTypeUDecoderImm_u`, `RiscvInstructionTypeJDecoderImm_u`, `RiscvInstructionTypeRShift_t`, `RiscvInstructionTypeIShiftByConstant_t`).
+4. Always use the fields of the instruction decoder struct/union to extract values. Manual bit logic is forbidden: do not write `& 0b11111` or `>> 5`, and do not re-shift or re-mask decoded fields. If a value is not directly available as a field, use or add a decoder struct/union. Examples are `RiscvInstructionTypeSDecoderImm_u`, `RiscvInstructionTypeBDecoderImm_u`, `RiscvInstructionTypeUDecoderImm_u`, `RiscvInstructionTypeJDecoderImm_u`, `RiscvInstructionTypeRShift_t` and `RiscvInstructionTypeIShiftByConstant_t`.
 
-   Exception: combining already-decoded fields into a single switch key (e.g. `funct7` + `funct3`, `op` + `funct3`) is done with a named compose helper (`RiscvEmulatorDecodeFunct7Funct3()` in `RiscvEmulatorTypeR.h`, `RiscvEmulatorDecodeOpFunct3()` in `RiscvEmulatorTypeC.h`, etc.) instead of a decoder union. GCC's `-Wconversion` warns for every runtime store of a wider integer into a narrower bitfield, even with a cast or mask. The union idiom therefore cannot be used for fields that are decoded into plain integers first. The shift/or lives in the decoder layer, written once, not at the call sites.
+   Exception: use a named compose helper, not a decoder union, to combine decoded fields into one switch key (e.g. `funct7` + `funct3`, or `op` + `funct3`). Examples are `RiscvEmulatorDecodeFunct7Funct3()` in `RiscvEmulatorTypeR.h` and `RiscvEmulatorDecodeOpFunct3()` in `RiscvEmulatorTypeC.h`. A union does not work here, because GCC's `-Wconversion` warns for every runtime store of a wider integer into a narrower bitfield, even with a cast or mask. The helper keeps the shift/or in the decoder layer, written once, not at the call sites.
 
 5. Decode a field in the main loop switch only when multiple cases share it (multi-consumer). A field consumed by exactly one handler is decoded inside that handler.
 

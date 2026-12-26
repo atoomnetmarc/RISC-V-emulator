@@ -1,14 +1,14 @@
-# Status
-
-Done. It works for me. Goal reached. Good enough™. Feeling satisfied with the results.
-
-Maybe I will add some more extensions when I feel like it. No, I am not going to add floating point support. I tried, then disposed of the non-working code.
-
 # Description
 
 This is my attempt at an RV32 RISC-V CPU emulator. I wrote it to better understand RISC-V instructions.
 
-The emulator has been written primarily to run on 8-bit AVR microcontrollers with the goal of being as small and somewhat fast as possible. It contains no dependencies on any specific CPU architecture. To prove independence, I also got the emulator running on a 32-bit ATSAMD21G18A as well as on [x86-64 Linux and Windows](https://github.com/atoomnetmarc/RISC-V-emulator-Native).
+The emulator is written mainly for 8-bit AVR microcontrollers. It aims to be as small as possible and reasonably fast. It does not depend on any specific CPU architecture: it also runs on a 32-bit ATSAMD21G18A and on [x86-64 Linux and Windows](https://github.com/atoomnetmarc/RISC-V-emulator-Native).
+
+# Status
+
+Done. It works for me. Goal reached. Good enough. Feeling satisfied with the results.
+
+Maybe I will add some more extensions when I feel like it. I am not going to add floating point support. I tried, then threw away the code because it did not work.
 
 # Supported compilers
 
@@ -19,11 +19,9 @@ The emulator has been written primarily to run on 8-bit AVR microcontrollers wit
 
 # Goal
 
-Implement [RV32I](https://en.wikipedia.org/wiki/RISC-V#ISA_base_and_extensions) and a bunch of extensions. All while simultaneously learning how it all works.
+Implement [RV32I](https://en.wikipedia.org/wiki/RISC-V#ISA_base_and_extensions) and a number of extensions, and learn how it all works along the way.
 
-Some extensions are work in progress and do not work yet. Others are confirmed working.
-
-Extensions are confirmed working when all instructions of that extension pass the [riscv-arch-test](https://github.com/riscv/riscv-arch-test), made by the RISC-V Foundation Architecture Test SIG, run via [atoomnetmarc/RISC-V-emulator-ACT](https://github.com/atoomnetmarc/RISC-V-emulator-ACT).
+An extension counts as working when all its instructions pass the [riscv-arch-test](https://github.com/riscv/riscv-arch-test) of the RISC-V Foundation Architecture Test SIG. I run that test with [RISC-V-emulator-ACT](https://github.com/atoomnetmarc/RISC-V-emulator-ACT).
 
 | Description                                  | Extension   | Subset | Working?                |
 | :------------------------------------------- | :---------- | ------ | :---------------------- |
@@ -57,7 +55,7 @@ For example, to enable the `M` extension, compile with `-DRVE_E_M=1`.
 
 # Extension exclusion
 
-These extensions do not make sense in some way to add to the emulator and will not be implemented.
+The emulator does not implement these extensions, because they have no use in it.
 
 | Extension | Reason                                             |
 | :-------- | :------------------------------------------------- |
@@ -68,31 +66,38 @@ These extensions do not make sense in some way to add to the emulator and will n
 
 # Testing
 
-Typically only the configuration with all extensions enabled is tested using the riscv-arch-test during development of this emulator. [Testing all combinations is possible](https://github.com/atoomnetmarc/RISC-V-emulator-ACT/blob/main/scripts/test_all.sh).
+During development I usually run the riscv-arch-test only on the configuration with all extensions enabled. You can also test every combination: use the `--full` option of the client in [RISC-V-emulator-ACT](https://github.com/atoomnetmarc/RISC-V-emulator-ACT#client).
 
-As a sanity check, all combinations of extensions and subsets will be compiled. See [platformio_isa-extension-combination_env.ini](https://github.com/atoomnetmarc/RISC-V-emulator-Native/blob/main/platformio_isa-extension-combination_env.ini). Compilation of all these combinations takes about 5 minutes on my fastest machine.
+As a basic check, I compile all combinations of extensions and subsets. They are listed in [platformio_isa-extension-combination_env.ini](https://github.com/atoomnetmarc/RISC-V-emulator-Native/blob/main/platformio_isa-extension-combination_env.ini). Compiling them all takes about 5 minutes on my fastest machine.
 
-# Workings
+# How it works
 
-Instruction decoding is done with packed bitfield structs. When bits need to be untangled, I use a union of two helper structs instead of trying to shift all the bits into the correct places.
-In a first pass, the opcode of the instruction is processed in a `switch()` located in `RiscvEmulatorLoop()` and roughly split into its instruction groups (like R-Type, I-Type, etc.). When needed, in a second nested `switch()`, the instruction is decoded and the operation is executed.
+## Decoding
 
-Synchronous exceptions go through a single funnel: an instruction calls
-`RiscvEmulatorRaiseException(state, cause, tval)` and the core records the
-first pending cause. At the end of the instruction, `RiscvEmulatorTrap()`
-writes `mcause`, `mtval`, `mepc` and `mstatus`, and jumps to `mtvec`. Only one
-exception can be pending per instruction.
+The emulator decodes instructions with packed bitfield structs. When the bits of a value are scattered over the instruction, a union of two helper structs puts them in the right order. This avoids manual bit shifting.
 
-CSR access goes through one `switch()` in `RiscvEmulatorGetCSRAddress()` that
-returns the address of the CSR and its access flags. A `switch()` keeps the
-metadata in flash on AVR, where a `static const` table would be copied to RAM.
-An unimplemented CSR raises an illegal-instruction trap; a write to a
-read-only CSR does the same. The PMU, PMP and `mstateen` arrays are handled as
-read-only-zero ranges.
+Decoding takes at most two steps:
+
+1. A `switch()` in `RiscvEmulatorLoop()` sorts the instruction by opcode into its group, such as R-type or I-type.
+2. When needed, a second, nested `switch()` selects the exact instruction and executes it.
+
+## Exceptions
+
+All synchronous exceptions take the same route:
+
+1. The instruction calls `RiscvEmulatorRaiseException(state, cause, tval)`.
+2. The core records the first pending cause. Only one exception can be pending per instruction.
+3. At the end of the instruction, `RiscvEmulatorTrap()` writes `mcause`, `mtval`, `mepc` and `mstatus`, and jumps to `mtvec`.
+
+## Control and status registers (CSRs)
+
+All CSR access goes through one `switch()` in `RiscvEmulatorGetCSRAddress()`. It returns the address of the CSR and its access flags. A `switch()` keeps this metadata in flash on AVR, where a `static const` table would be copied to RAM.
+
+Access to an unimplemented CSR raises an illegal-instruction trap. So does a write to a read-only CSR. The PMU, PMP and `mstateen` arrays are ranges that always read as zero.
 
 # Your implementation
 
-The emulator needs some implementation specific code in a file called `RiscvEmulatorImplementationSpecific.h` that you must program yourself in your own project:
+Your own project must provide a file called `RiscvEmulatorImplementationSpecific.h` with these functions:
 
 ```c
 /**
@@ -146,32 +151,28 @@ inline void RiscvEmulatorHandleEBREAK(RiscvEmulatorState_t *state) {
 }
 ```
 
-`RiscvEmulatorLoad` and `RiscvEmulatorStore` return `false` for an unmapped
-address. The core turns that into an instruction, load or store access fault
-(`mcause` 1, 5 or 7) when `Zicsr` is enabled, and into a fatal trap otherwise.
-An unimplemented CSR is handled by the core as an illegal-instruction trap;
-there is no `RiscvEmulatorUnknownCSR` hook anymore.
+## Memory access
 
-Every fetch, load and store goes through `RiscvEmulatorLoadVirtual()` or
-`RiscvEmulatorStoreVirtual()`. With `RVE_E_Sv32=0` these are pass-through
-wrappers around `RiscvEmulatorLoad` and `RiscvEmulatorStore`. With
-`RVE_E_Sv32=1` they translate the virtual address through Sv32, split a
-page-crossing access into two chunks, and raise a page fault or access fault
-when the translation fails. The board still provides only the physical
-`RiscvEmulatorLoad` and `RiscvEmulatorStore`.
+`RiscvEmulatorLoad` and `RiscvEmulatorStore` return `false` for an unmapped address. With `Zicsr` enabled, the core turns that into an instruction, load or store access fault (`mcause` 1, 5 or 7). Without `Zicsr` it is a fatal trap.
 
-When `Zicntr` is enabled, the `time` CSR is a shadow of a platform time source.
-Define `RVE_TIME_SOURCE(state)` in your implementation-specific header to return
-a free-running counter, for example the host clock or CLINT `mtime`:
+You only provide access to physical memory. The core handles virtual memory in `RiscvEmulatorLoadVirtual()` and `RiscvEmulatorStoreVirtual()`, which every fetch, load and store goes through:
+
+- With `RVE_E_Sv32=0` they pass the call on to `RiscvEmulatorLoad` and `RiscvEmulatorStore`.
+- With `RVE_E_Sv32=1` they translate the virtual address through Sv32 and split an access that crosses a page boundary into two chunks. They raise a page fault or access fault when the translation fails.
+
+## Time source
+
+With `Zicntr` enabled, the `time` CSR shows the time of your platform. Define `RVE_TIME_SOURCE(state)` in `RiscvEmulatorImplementationSpecific.h` to return a free-running counter, for example the host clock or CLINT `mtime`:
 
 ```c
 #define RVE_TIME_SOURCE(state) my_platform_time()
 ```
 
-When the macro is not defined, `time` falls back to counting instructions. That
-keeps the emulator self-contained, but it is not wall-clock accurate.
+Without this macro, `time` counts instructions. The emulator then needs no clock, but `time` does not follow real time.
 
-Your own program should provide some RAM, initialize the emulator, and then keep calling `RiscvEmulatorLoop()`. For inspiration:
+## Main program
+
+Your program provides RAM, initializes the emulator, and then keeps calling `RiscvEmulatorLoop()`. For example:
 
 ```c
 #include <RiscvEmulator.h>
@@ -191,11 +192,11 @@ int main(void)
 }
 ```
 
-I do not know if this library will remain in its current form.
+This library can change without notice.
 
-I used this library in Microchip Studio to be able to debug using debugWIRE and JTAG on AVR.
+To debug on AVR with debugWIRE or JTAG, you can use the library in Microchip Studio.
 
-Use in PlatformIO, `platformio.ini`:
+To use it in PlatformIO, add this to `platformio.ini`:
 
 ```ini
 [env:myenv]
@@ -205,12 +206,12 @@ lib_deps =
 
 # Hooks and disassembly
 
-The emulator provides two independent, opt-in features for tapping into its inner workings:
+The emulator has two optional features that show what happens inside it:
 
-- **`RVE_FEATURE_HOOK`** — a generic weak hook called before and after every instruction. Use it for custom side effects: counting instructions, writing the mnemonic to an LCD, logging, etc.
-- **`RVE_FEATURE_DISASM`** — built-in disassembly rendering. When enabled, the emulator prints a human-readable trace of every instruction (mnemonic, operands, and results) via a weak `RiscvEmulatorDisasmPrintf` function that you override to choose the output channel.
+- **`RVE_FEATURE_HOOK`** calls a function of yours before and after every instruction. Use it to count instructions, write the mnemonic to an LCD, write a log, and so on.
+- **`RVE_FEATURE_DISASM`** prints a readable trace of every instruction, with mnemonic, operands and results. You choose the output channel by overriding the weak function `RiscvEmulatorDisasmPrintf`.
 
-Both default to `0` (disabled). When disabled, none of the associated code is compiled in — zero code-size cost. They are fully independent: you can enable either, both, or neither.
+Both are off by default (`0`) and then add no code. You can enable either one, or both.
 
 ## Generic hook (`RVE_FEATURE_HOOK`)
 
@@ -225,7 +226,7 @@ void RiscvEmulatorHook(
 }
 ```
 
-Because a weak definition cannot be overridden in the same translation unit, also define `RVE_HOOK_OVERRIDE` before including the library when the hook lives in the same file:
+A weak function cannot be overridden in the same translation unit. If your hook is in the same file as the include, define `RVE_HOOK_OVERRIDE` first:
 
 ```c
 #define RVE_HOOK_OVERRIDE 1
@@ -236,7 +237,7 @@ The context contains the instruction name, register numbers/pointers/names, imme
 
 ## Disassembly rendering (`RVE_FEATURE_DISASM`)
 
-Enable with `-D RVE_FEATURE_DISASM=1`. The emulator then calls a set of built-in `static inline` rendering functions that format each instruction and emit text via a weak `RiscvEmulatorDisasmPrintf`. Override that function to route the output. Because a weak definition cannot be overridden in the same translation unit, also define `RVE_DISASM_PRINTF_OVERRIDE` before including the library:
+Enable with `-D RVE_FEATURE_DISASM=1`. The emulator then formats each instruction as text and passes it to `RiscvEmulatorDisasmPrintf`. Override that weak function to choose where the text goes. If your version is in the same file as the include, define `RVE_DISASM_PRINTF_OVERRIDE` first:
 
 ```c
 #define RVE_DISASM_PRINTF_OVERRIDE 1
@@ -251,11 +252,11 @@ void RiscvEmulatorDisasmPrintf(const char *fmt, ...) {
 }
 ```
 
-Only the rendering functions for the extensions you have enabled are compiled in; the rest are eliminated as dead code. You pay only for what you use.
+The build only contains the text functions for the extensions that you enable.
 
 ### On AVR (keeping format strings in flash)
 
-AVR has little SRAM and string literals normally get copied to RAM at startup. To keep the disassembly format strings in flash (zero RAM cost), define `RVE_DISASM_FMT(s)` as `PSTR(s)` **before** `RiscvEmulatorDisasm.h` is included. Since a `-D` build flag with parentheses does not survive the shell, the cleanest place is the project's `RiscvEmulatorImplementationSpecific.h`, which every library translation unit includes before the disassembly header anyway:
+AVR has little SRAM, and string literals are normally copied to RAM at startup. To keep the format strings in flash, define `RVE_DISASM_FMT(s)` as `PSTR(s)`. Put the definition in `RiscvEmulatorImplementationSpecific.h`, because the library includes that file before `RiscvEmulatorDisasm.h`. A `-D` build flag does not work here: the shell breaks the parentheses.
 
 ```c
 #define RVE_DISASM_FMT(s) PSTR(s)
@@ -272,6 +273,6 @@ void RiscvEmulatorDisasmPrintf(const char *fmt, ...) {
 
 ### Combining both
 
-You can enable both `RVE_FEATURE_HOOK` and `RVE_FEATURE_DISASM`. The generic hook is called first (for your custom side effects), then the disassembly renderer prints the full trace. For example, on AVR you could write the mnemonic to a TFT via the hook while also emitting a full trace to UART via disassembly.
+With both features enabled, the emulator calls your hook first and then prints the trace. On AVR, for example, the hook can write the mnemonic to a TFT while the full trace goes to the UART.
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)

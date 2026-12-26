@@ -5,8 +5,8 @@
 ## Why forbidden
 
 1. **The compiler already knows these identities.** Optimizing compilers emit equivalent code for a signed compare and a hand-flipped unsigned one.
-2. **Correctness becomes invisible.** `a ^= 0x80000000` looks like a bug. The reviewer must mentally execute the two's-complement identity to approve it. `(*(const int32_t *)rs1 < (int32_t)operand2)` is correct at a glance.
-3. **It rots against the ISA.** The trick is only valid for 32-bit two's-complement compares. The natural form survives width changes, type changes and refactors without review.
+2. **Correctness becomes invisible.** `a ^= 0x80000000` looks like a bug. The reviewer must work out the two's-complement arithmetic to approve it. `(*(const int32_t *)rs1 < (int32_t)operand2)` is correct at a glance.
+3. **It breaks when the types change.** The trick is only valid for 32-bit two's-complement compares. The natural form stays correct when the width or type changes.
 4. **It violates the house style.** This codebase expresses signedness through casts (`RiscvEmulatorExtensionI.h`, `RiscvEmulatorExtensionZcb.h` sign-extension idiom), never through manual bit logic on values. Bit logic on _decoded instruction fields_ is already banned by [decode-once.md](decode-once.md); this extends the ban to bit logic on _operand values_.
 
 ## Allowed
