@@ -119,7 +119,8 @@ static inline void RiscvEmulatorLoop(RiscvEmulatorState_t *state) {
     // set, or in a less-privileged mode. It never traps to M-mode
     // (supervisor.adoc:383).
     {
-        uint32_t pending = (state->csr.mip.mip | state->csr.mip_platform | state->csr.mip_platform_software) & state->csr.mie.mie;
+        // All interrupt causes are below 16, so the lower half of the registers is enough.
+        uint16_t pending = (uint16_t)((state->csr.mip.mip | state->csr.mip_platform | state->csr.mip_platform_software) & state->csr.mie.mie);
         uint32_t cause = 0;
 #if (RVE_E_Sv32 == 1)
         static const uint8_t causes[] = {11, 3, 7, 9, 1, 5};
