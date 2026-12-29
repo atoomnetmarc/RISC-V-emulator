@@ -14,7 +14,7 @@ The coverpoints are `coverpoints/priv/S_coverage.svh`, `coverpoints/priv/Svade_c
 
 ## Harness
 
-- The harness uses `act4` commit `1c3e9f2a` with one temporary patch for the trap handler width. This commit sizes the trap signature region per test chunk (upstream #2505). One global `TRAP_SIGUPD_COUNT` cannot serve both the small interrupt tests and the large `medeleg` walk.
+- The harness uses `act4` commit `5cea4c08` with one temporary patch for the trap handler width. This commit sizes the trap signature region per test chunk (upstream #2505). One global `TRAP_SIGUPD_COUNT` cannot serve both the small interrupt tests and the large `medeleg` walk.
 - The container applies only the trap-handler patch. The patch fixes a framework bug that affects tests outside the excluded suites.
 - `link.ld` places `.text.rvmodel` directly after `.text.rvtest`, before `.rodata` and `.data`. Otherwise the signature in `.data` pushes `.text.rvmodel` out of `R_RISCV_JAL` range for `InterruptsS-00`. With this order the call stays in range without an ACT source patch.
 - `gen_core.py` sets `fs_legal_states` and `vs_legal_states` to `ExtContext_Off` when F and V are absent, so the reference config does not declare features that the device under test (DUT) lacks.
