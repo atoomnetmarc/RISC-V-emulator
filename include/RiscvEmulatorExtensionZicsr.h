@@ -17,6 +17,7 @@
 #include <RiscvEmulatorImplementationSpecific.h>
 
 #include "RiscvEmulatorDefine.h"
+#include "RiscvEmulatorExtensionSv32.h"
 #include "RiscvEmulatorHook.h"
 #include "RiscvEmulatorTrapFlag.h"
 #include "RiscvEmulatorType.h"
@@ -680,6 +681,12 @@ static inline uint8_t RiscvEmulatorCSR(
         }
         *(uint32_t *)csr = RiscvEmulatorCSRWriteMask(state, csrnum, newvalue);
         state->interruptchanged = 1;
+#if (RVE_E_Sv32 == 1)
+        // A cached translation belongs to one value of satp.
+        if (csrnum == RVE_CSR_SATP) {
+            RiscvEmulatorSv32TlbFlush(state);
+        }
+#endif
 #if (RVE_E_Zicntr == 1)
         // A write to mcycle or minstret is the final counter value.
         if ((csrnum == RVE_CSR_MCYCLE) || (csrnum == RVE_CSR_MINSTRET) || (csrnum == RVE_CSR_MCYCLEH) || (csrnum == RVE_CSR_MINSTRETH)) {

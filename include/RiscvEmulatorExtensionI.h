@@ -1278,8 +1278,8 @@ static inline void RiscvEmulatorWFI(
 
 #if (RVE_E_Sv32 == 1)
 /**
- * Supervisor fence: invalidate the address-translation cache. The
- * implementation has no translation cache, so this is a no-op.
+ * Supervisor fence: empty the address-translation cache. The operands rs1 and
+ * rs2 have no effect, because a complete flush covers every operand.
  */
 static inline void RiscvEmulatorSFENCEVMA(RiscvEmulatorState_t *state) {
 #if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
@@ -1299,6 +1299,8 @@ static inline void RiscvEmulatorSFENCEVMA(RiscvEmulatorState_t *state) {
                                     MCAUSE_EXCEPTION_CODE_ILLEGAL_INSTRUCTION, state->instruction.value);
         return;
     }
+
+    RiscvEmulatorSv32TlbFlush(state);
 
 #if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
     hc.hook = HOOK_END;

@@ -10,6 +10,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "RiscvEmulatorConfig.h"
 
@@ -111,6 +112,13 @@ static inline uint8_t RiscvEmulatorSv32Permitted(RiscvEmulatorState_t *state, ui
 }
 
 /**
+ * Empties the address-translation cache.
+ */
+static inline void RiscvEmulatorSv32TlbFlush(RiscvEmulatorState_t *state) {
+    memset(state->tlb, 0, sizeof(state->tlb));
+}
+
+/**
  * Translate a virtual address to a physical address.
  *
  * M-mode and Bare translation return the virtual address unchanged. MPRV makes
@@ -127,6 +135,16 @@ static inline bool RiscvEmulatorTranslate(RiscvEmulatorState_t *state, uint32_t 
 
     if ((privilege == 3) || (state->csr.satp.mode == 0)) {
         *physicaladdress = virtualaddress;
+        return true;
+    }
+
+    // The tag holds everything that the permission check depends on, so a
+    // change of privilege, SUM or MXR takes effect without a flush.
+    uint32_t tag = (virtualaddress & ~(uint32_t)RVE_SV32_PAGE_MASK) | (uint8_t)(1u | (privilege << 1) | (state->csr.mstatus.sum << 3) | (state->csr.mstatus.mxr << 4));
+    uint8_t index = (uint8_t)((uint16_t)virtualaddress >> RVE_SV32_PAGE_SHIFT) & (RVE_SV32_TLB_ENTRIES - 1);
+    RiscvEmulatorSv32TlbEntry_t *entry = &state->tlb[access][index];
+    if (entry->tag == tag) {
+        *physicaladdress = entry->physicalpage | (virtualaddress & RVE_SV32_PAGE_MASK);
         return true;
     }
 
@@ -173,6 +191,8 @@ static inline bool RiscvEmulatorTranslate(RiscvEmulatorState_t *state, uint32_t 
 
             uint32_t pagemask = (UINT32_C(1) << (RVE_SV32_PAGE_SHIFT + (10 * level))) - 1;
             *physicaladdress = (ppn << RVE_SV32_PAGE_SHIFT) | (virtualaddress & pagemask);
+            entry->tag = tag;
+            entry->physicalpage = *physicaladdress & ~(uint32_t)RVE_SV32_PAGE_MASK;
             return true;
         }
 

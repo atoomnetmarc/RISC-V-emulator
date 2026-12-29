@@ -29,6 +29,21 @@ typedef struct {
     uint32_t tval;   // Value for mtval.
 } RiscvEmulatorTrap_t;
 
+#if (RVE_E_Sv32 == 1)
+/**
+ * Number of cached address translations per access type. Must be a power of 2.
+ */
+#define RVE_SV32_TLB_ENTRIES 16
+
+/**
+ * Cached address translation of one 4 KiB page.
+ */
+typedef struct {
+    uint32_t tag;          // Virtual page, with the access context in the page offset. Zero when empty.
+    uint32_t physicalpage; // Physical address of the page.
+} RiscvEmulatorSv32TlbEntry_t;
+#endif
+
 /**
  * Riscv emulator state.
  */
@@ -94,6 +109,13 @@ typedef struct
      * Current privilege mode: 0 = U-mode, 3 = M-mode.
      */
     uint8_t privilege;
+
+#if (RVE_E_Sv32 == 1)
+    /**
+     * Address-translation cache, indexed by access type and virtual page.
+     */
+    RiscvEmulatorSv32TlbEntry_t tlb[3][RVE_SV32_TLB_ENTRIES];
+#endif
 
     RiscvCSR_t csr;
 #endif

@@ -28,6 +28,8 @@
 
 2. **One candidate at a time.** Implement, rebuild all environments, diff against the baseline per environment and in total. Save the delta table in `/tmp/candidateN_<name>.txt`.
 3. **Accept only with zero regressions** in the decision set. Environments that are debug-only or not representative (e.g. ACT_DISASM) are still measured but excluded from the decision — record their delta anyway, with the reason for exclusion.
+
+   Exception: environments with Sv32 may grow when a change makes address translation much faster. Record the delta and the speed gain.
 4. **Trust numbers only after inspecting the assembly.** Check the `.lss` of a representative plain and a debug environment: is the shared body emitted once, and is there only one dispatch chain? A size gain from badly shaped code (e.g. duplicated loads inside switch cases) can disappear with the next compiler update.
 5. **Revert on regression.** A candidate that regresses any decision-set environment is reverted. Save the delta table as the record of why.
 

@@ -46,7 +46,7 @@ OpenSBI sets `mcounteren` to 0x7 before it enters S-mode, so S-mode can read `cy
 
 ## SFENCE.VMA and satp
 
-`SFENCE.VMA` is decoded and treated as a no-op because the implementation has no address-translation cache. It raises an illegal-instruction exception when `mstatus.TVM` is set and the active privilege is S-mode. `satp` raises the same exception under the same condition.
+`SFENCE.VMA` empties the TLB, see [sv32.md](sv32.md). It raises an illegal-instruction exception when `mstatus.TVM` is set and the active privilege is S-mode. `satp` raises the same exception under the same condition.
 
 ## WFI
 

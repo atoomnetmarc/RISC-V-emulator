@@ -47,6 +47,10 @@ static inline void RiscvEmulatorInit(RiscvEmulatorState_t *state, uint32_t ram_l
     // Initialize CSR.
     memset(&state->csr, 0, sizeof(state->csr));
 
+#if (RVE_E_Sv32 == 1)
+    RiscvEmulatorSv32TlbFlush(state);
+#endif
+
     // marchid reports the emulator's architecture ID.
     state->csr.marchid = 1;
 
