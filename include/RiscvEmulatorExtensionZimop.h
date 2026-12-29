@@ -23,7 +23,7 @@
  */
 static inline void RiscvEmulatorMOPR(
     RiscvEmulatorState_t *state __attribute__((unused)),
-    const uint8_t rdnum,
+    const uint8_t rdnum __attribute__((unused)),
     void *rd) {
 
 #if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
@@ -33,17 +33,13 @@ static inline void RiscvEmulatorMOPR(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     RiscvEmulatorHook(state, &hc);
 #if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintPlain(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     *(uint32_t *)rd = 0;
 
@@ -62,7 +58,7 @@ static inline void RiscvEmulatorMOPR(
  */
 static inline void RiscvEmulatorMOPRR(
     RiscvEmulatorState_t *state __attribute__((unused)),
-    const uint8_t rdnum,
+    const uint8_t rdnum __attribute__((unused)),
     void *rd) {
 
 #if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
@@ -72,17 +68,13 @@ static inline void RiscvEmulatorMOPRR(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     RiscvEmulatorHook(state, &hc);
 #if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
     RiscvEmulatorDisasmPrintPlain(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     *(uint32_t *)rd = 0;
 

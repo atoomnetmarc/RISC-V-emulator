@@ -80,7 +80,7 @@ static inline void RiscvEmulatorC_LoadOperation(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.rs1num = rs1num;
     hc.rs1name = RiscvEmulatorGetRegisterSymbolicName(rs1num);
     hc.rs1 = rs1;
@@ -245,7 +245,7 @@ static inline void RiscvEmulatorC_RdOperation(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     RiscvEmulatorHook(state, &hc);
 #if (RVE_FEATURE_DISASM == 1)
     RiscvEmulatorDisasmPrintHeader(state);
@@ -311,7 +311,7 @@ static inline void RiscvEmulatorC_MUL(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.rs2num = rs2num;
     hc.rs2name = RiscvEmulatorGetRegisterSymbolicName(rs2num);
     hc.rs2 = rs2;

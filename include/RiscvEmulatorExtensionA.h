@@ -281,7 +281,7 @@ static inline void RiscvEmulatorOpcodeAtomicMemoryOperation(RiscvEmulatorState_t
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.rs1num = rs1num;
     hc.rs1name = RiscvEmulatorGetRegisterSymbolicName(rs1num);
     hc.rs1 = rs1;
@@ -326,23 +326,15 @@ static inline void RiscvEmulatorOpcodeAtomicMemoryOperation(RiscvEmulatorState_t
             return;
         }
 #endif
-        if (rdnum != 0) {
-            // Place loaded value of original address in rd.
-            *(uint32_t *)rd = loadedvalue;
-        }
+        // Place loaded value of original address in rd.
+        *(uint32_t *)rd = loadedvalue;
     }
 #endif
 
     switch (funct5_3) {
 #if (RVE_E_Zalrsc == 1)
         case FUNCT5_FUNCT3_OPERATION_LR_W:
-            if (rdnum != 0) {
-                RiscvEmulatorLR_W(state, rd, originaladdressrs1);
-            } else {
-                // Still register the reservation when writing to x0.
-                state->reservationvalid = 1;
-                state->reservationaddress = originaladdressrs1;
-            }
+            RiscvEmulatorLR_W(state, rd, originaladdressrs1);
             skipstore = 1;
             break;
         case FUNCT5_FUNCT3_OPERATION_SC_W:

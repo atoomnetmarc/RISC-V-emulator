@@ -39,6 +39,7 @@ static inline void RiscvEmulatorInit(RiscvEmulatorState_t *state, uint32_t ram_l
 #if (RVE_E_Zicsr == 1)
     // The hart starts running, not waiting.
     state->waiting = 0;
+    state->interruptchanged = 1;
 
     // The hart starts in M-mode.
     state->privilege = 3;
@@ -117,8 +118,10 @@ static inline void RiscvEmulatorLoop(RiscvEmulatorState_t *state) {
     // privilege mode the priority is MEI, MSI, MTI, SEI, SSI, STI. A
     // delegated interrupt traps to S-mode only in S-mode with sstatus.SIE
     // set, or in a less-privileged mode. It never traps to M-mode
-    // (supervisor.adoc:383).
-    {
+    // (supervisor.adoc:383). The selection only runs after a change, because
+    // it costs time on every instruction.
+    if (state->interruptchanged != 0) {
+        state->interruptchanged = 0;
         // All interrupt causes are below 16, so the lower half of the registers is enough.
         uint16_t pending = (uint16_t)((state->csr.mip.mip | state->csr.mip_platform | state->csr.mip_platform_software) & state->csr.mie.mie);
         uint32_t cause = 0;
@@ -237,7 +240,7 @@ static inline void RiscvEmulatorLoop(RiscvEmulatorState_t *state) {
         uint8_t funct3 = state->instruction.rtype.funct3;
         uint8_t funct7 = state->instruction.rtype.funct7;
         int16_t imm = state->instruction.itype.imm;
-        void *rd = &state->reg.x[rdnum];
+        void *rd = (rdnum == 0) ? &state->discard : &state->reg.x[rdnum];
         void *rs1 = &state->reg.x[rs1num];
         void *rs2 = &state->reg.x[rs2num];
 

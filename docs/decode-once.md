@@ -29,6 +29,12 @@ The main loop follows this rule: `rd`, `rs1`, `rs2`, `funct3`, `funct7` and the 
 
 Single-consumer fields (S-imm, B-imm, J-imm, U-imm, `funct12`, CSR `imm`, `funct5`, `funct3_shifts`, `shamt`) are decoded inside their owning handler.
 
+## Writes to x0
+
+The decoder points `rd` at `state->discard` when the instruction selects x0. Handlers write `rd` unconditionally and do not check `rdnum`. A load to x0 therefore still accesses memory, as the ISA requires. Hooks get the address of the real register in `hc.rd`, so a trace shows x0 as zero.
+
+Exception: `SC.W` checks `rdnum`, because the AVR `linux-mmu` build is larger without that check.
+
 ## Style for temporary variables
 
 - Name the local after the decoded field, in the type it is used as: `uint8_t rdnum`, `uint8_t funct3`, `uint8_t funct7`, `int16_t imm`, `uint8_t shamt`, `uint16_t funct12`, `uint8_t funct3_shifts`.

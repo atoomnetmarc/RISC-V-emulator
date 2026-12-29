@@ -202,6 +202,7 @@ static inline void RiscvEmulatorMRET(RiscvEmulatorState_t *state) {
         state->csr.mstatus.mprv = 0;
     }
 
+    state->interruptchanged = 1;
     state->programcounternext = RiscvEmulatorCSRReadMask(state, RVE_CSR_MEPC, state->csr.mepc);
 
 #if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
@@ -252,6 +253,7 @@ static inline void RiscvEmulatorSRET(RiscvEmulatorState_t *state) {
     // Returning to a mode less privileged than M clears MPRV.
     state->csr.mstatus.mprv = 0;
 
+    state->interruptchanged = 1;
     state->programcounternext = RiscvEmulatorCSRReadMask(state, RVE_CSR_SEPC, state->csr.sepc);
 
 #if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
@@ -550,7 +552,7 @@ static inline void *RiscvEmulatorGetCSRAddress(RiscvEmulatorState_t *state, cons
  */
 static inline uint8_t RiscvEmulatorCSR(
     RiscvEmulatorState_t *state,
-    const uint8_t rdnum,
+    const uint8_t rdnum __attribute__((unused)),
     void *rd,
     const uint8_t rs1num,
     const void *rs1,
@@ -626,7 +628,7 @@ static inline uint8_t RiscvEmulatorCSR(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     if (immvariant) {
         hc.imm = rs1num;
         hc.immlength = sizeof(rs1num);
@@ -648,9 +650,8 @@ static inline uint8_t RiscvEmulatorCSR(
 
     // The platform interrupt CSRs set and clear the software-set platform bits.
     if ((csrnum == RVE_CSR_MIPSET) || (csrnum == RVE_CSR_MIPCLR)) {
-        if (rdnum != 0) {
-            *(uint32_t *)rd = state->csr.mip_platform_software;
-        }
+        *(uint32_t *)rd = state->csr.mip_platform_software;
+        state->interruptchanged = 1;
         if (csrnum == RVE_CSR_MIPSET) {
             state->csr.mip_platform_software |= value;
         } else {
@@ -659,10 +660,8 @@ static inline uint8_t RiscvEmulatorCSR(
         return 1;
     }
 
-    // Read old value into destination register when requested.
-    if (rdnum != 0) {
-        *(uint32_t *)rd = RiscvEmulatorCSRReadMask(state, csrnum, *(uint32_t *)csr);
-    }
+    // Read old value into destination register.
+    *(uint32_t *)rd = RiscvEmulatorCSRReadMask(state, csrnum, *(uint32_t *)csr);
 
     // csrrw always writes; csrrs and csrrc only write when the value is nonzero.
     if ((funct3 == FUNCT3_CSR_CSRRW) || (funct3 == FUNCT3_CSR_CSRRWI) || (value != 0)) {
@@ -680,6 +679,7 @@ static inline uint8_t RiscvEmulatorCSR(
             newvalue = oldvalue & ~value;
         }
         *(uint32_t *)csr = RiscvEmulatorCSRWriteMask(state, csrnum, newvalue);
+        state->interruptchanged = 1;
 #if (RVE_E_Zicntr == 1)
         // A write to mcycle or minstret is the final counter value.
         if ((csrnum == RVE_CSR_MCYCLE) || (csrnum == RVE_CSR_MINSTRET) || (csrnum == RVE_CSR_MCYCLEH) || (csrnum == RVE_CSR_MINSTRETH)) {

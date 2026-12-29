@@ -25,7 +25,7 @@
  */
 static inline void RiscvEmulatorBitOperation(
     RiscvEmulatorState_t *state __attribute__((unused)),
-    const uint8_t rdnum,
+    const uint8_t rdnum __attribute__((unused)),
     void *rd,
     const uint8_t rs1num __attribute__((unused)),
     const void *rs1,
@@ -53,7 +53,7 @@ static inline void RiscvEmulatorBitOperation(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.rs1num = rs1num;
     hc.rs1name = RiscvEmulatorGetRegisterSymbolicName(rs1num);
     hc.rs1 = rs1;
@@ -66,10 +66,6 @@ static inline void RiscvEmulatorBitOperation(
     RiscvEmulatorDisasmPrintRType(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     uint32_t value = *(const uint32_t *)rs1;
     uint8_t index = *(const uint32_t *)rs2 & 31;
@@ -107,7 +103,7 @@ static inline void RiscvEmulatorBitOperation(
  */
 static inline void RiscvEmulatorBitOperationImmediate(
     RiscvEmulatorState_t *state __attribute__((unused)),
-    const uint8_t rdnum,
+    const uint8_t rdnum __attribute__((unused)),
     void *rd,
     const uint8_t rs1num __attribute__((unused)),
     const void *rs1,
@@ -134,7 +130,7 @@ static inline void RiscvEmulatorBitOperationImmediate(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.rs1num = rs1num;
     hc.rs1name = RiscvEmulatorGetRegisterSymbolicName(rs1num);
     hc.rs1 = rs1;
@@ -147,10 +143,6 @@ static inline void RiscvEmulatorBitOperationImmediate(
     RiscvEmulatorDisasmPrintIType(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     uint32_t value = *(const uint32_t *)rs1;
     uint8_t index = shamt & 31;

@@ -41,6 +41,12 @@ typedef struct
     RiscvRegister_u reg;
 
     /**
+     * Receives the writes to x0, so x0 stays zero without a check in every
+     * instruction handler.
+     */
+    uint32_t discard;
+
+    /**
      * Nonzero when the loop fetched an instruction. Cleared at the start of
      * each loop iteration and left zero on an idle WFI iteration or a fetch
      * fault.
@@ -62,6 +68,13 @@ typedef struct
      * (mip & mie) is pending. Cleared by RiscvEmulatorLoop().
      */
     uint8_t waiting;
+
+    /**
+     * Nonzero when an interrupt can have become pending or enabled. Cleared
+     * by RiscvEmulatorLoop(). The platform sets it after every change of
+     * csr.mip_platform.
+     */
+    uint8_t interruptchanged;
 
     /**
      * Remaining idle iterations before a finite WFI returns. The platform

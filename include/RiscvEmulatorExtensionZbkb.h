@@ -23,7 +23,7 @@
  */
 static inline void RiscvEmulatorBREV8(
     RiscvEmulatorState_t *state __attribute__((unused)),
-    const uint8_t rdnum,
+    const uint8_t rdnum __attribute__((unused)),
     void *rd,
     const uint8_t rs1num __attribute__((unused)),
     const void *rs1) {
@@ -35,7 +35,7 @@ static inline void RiscvEmulatorBREV8(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.rs1num = rs1num;
     hc.rs1name = RiscvEmulatorGetRegisterSymbolicName(rs1num);
     hc.rs1 = rs1;
@@ -45,10 +45,6 @@ static inline void RiscvEmulatorBREV8(
     RiscvEmulatorDisasmPrintPlain(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     uint32_t input = *(const uint32_t *)rs1;
     uint32_t output = 0;
@@ -77,7 +73,7 @@ static inline void RiscvEmulatorBREV8(
  */
 static inline void RiscvEmulatorPACKOperation(
     RiscvEmulatorState_t *state __attribute__((unused)),
-    const uint8_t rdnum,
+    const uint8_t rdnum __attribute__((unused)),
     void *rd,
     const uint8_t rs1num __attribute__((unused)),
     const void *rs1,
@@ -99,7 +95,7 @@ static inline void RiscvEmulatorPACKOperation(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.rs1num = rs1num;
     hc.rs1name = RiscvEmulatorGetRegisterSymbolicName(rs1num);
     hc.rs1 = rs1;
@@ -112,10 +108,6 @@ static inline void RiscvEmulatorPACKOperation(
     RiscvEmulatorDisasmPrintRType(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     const uint32_t rs1value = *(const uint32_t *)rs1;
     const uint32_t rs2value = *(const uint32_t *)rs2;
@@ -158,7 +150,7 @@ static inline void RiscvEmulatorPACKOperation(
  */
 static inline void RiscvEmulatorZIPUNZIPOperation(
     RiscvEmulatorState_t *state __attribute__((unused)),
-    const uint8_t rdnum,
+    const uint8_t rdnum __attribute__((unused)),
     void *rd,
     const uint8_t rs1num __attribute__((unused)),
     const void *rs1,
@@ -178,7 +170,7 @@ static inline void RiscvEmulatorZIPUNZIPOperation(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.rs1num = rs1num;
     hc.rs1name = RiscvEmulatorGetRegisterSymbolicName(rs1num);
     hc.rs1 = rs1;
@@ -188,10 +180,6 @@ static inline void RiscvEmulatorZIPUNZIPOperation(
     RiscvEmulatorDisasmPrintRType(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     uint32_t input = *(const uint32_t *)rs1;
     uint32_t output = 0;

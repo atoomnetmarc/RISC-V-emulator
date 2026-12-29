@@ -27,7 +27,7 @@
  */
 static inline void RiscvEmulatorCLMULOperation(
     RiscvEmulatorState_t *state __attribute__((unused)),
-    const uint8_t rdnum,
+    const uint8_t rdnum __attribute__((unused)),
     void *rd,
     const uint8_t rs1num __attribute__((unused)),
     const void *rs1,
@@ -52,7 +52,7 @@ static inline void RiscvEmulatorCLMULOperation(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.rs1num = rs1num;
     hc.rs1name = RiscvEmulatorGetRegisterSymbolicName(rs1num);
     hc.rs1 = rs1;
@@ -65,10 +65,6 @@ static inline void RiscvEmulatorCLMULOperation(
     RiscvEmulatorDisasmPrintRType(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     const uint32_t rs1value = *(const uint32_t *)rs1;
     const uint32_t rs2value = *(const uint32_t *)rs2;

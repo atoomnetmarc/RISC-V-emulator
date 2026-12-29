@@ -21,6 +21,12 @@ The platform interrupt controller is a custom CSR pair: `0x8C0` sets and `0x8C1`
 
 The board also has a memory-mapped simple interrupt generator at `0x0C400000` for the same purpose. Bit 31 selects set; the low bits are the `mip` bits.
 
+## Change flag
+
+The interrupt selection only runs when `interruptchanged` is set, and it clears the flag. `RiscvEmulatorInit()`, a CSR write, `MRET` and `SRET` set the flag. A trap does not set it, because a trap never enables an interrupt.
+
+A platform that changes `mip_platform` must set `interruptchanged` after the change. Without the flag the hart does not see the interrupt until the next CSR write, `MRET` or `SRET`.
+
 ## Delegation
 
 `mideleg` accepts bits 1, 5 and 9. `medeleg` accepts the S-mode exception bits: 0 to 8, 12, 13, 15, 18 and 19. Bit 9 (ECALL from S-mode) and bit 11 (ECALL from M-mode) are not delegated.

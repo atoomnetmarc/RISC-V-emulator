@@ -40,7 +40,7 @@ static inline void RiscvEmulatorC_ADDI4SPN(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.imm = nzuimm;
     hc.immlength = sizeof(nzuimm);
     hc.immname = "nzuimm";
@@ -50,10 +50,6 @@ static inline void RiscvEmulatorC_ADDI4SPN(
     RiscvEmulatorDisasmPrintPlain(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     *(int32_t *)rd = *(const int32_t *)sp + nzuimm;
 
@@ -89,7 +85,7 @@ static inline void RiscvEmulatorC_LW(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.rs1num = rs1num;
     hc.rs1name = RiscvEmulatorGetRegisterSymbolicName(rs1num);
     hc.rs1 = rs1;
@@ -204,7 +200,7 @@ static inline void RiscvEmulatorC_ADDI(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.imm = (uint32_t)nzimm;
     hc.immlength = sizeof(nzimm);
     hc.immissigned = 1;
@@ -215,10 +211,6 @@ static inline void RiscvEmulatorC_ADDI(
     RiscvEmulatorDisasmPrintIType(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     *(int32_t *)rd = *(int32_t *)rd + nzimm;
 
@@ -482,7 +474,7 @@ static inline void RiscvEmulatorC_SLLI(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.imm = shamt;
     hc.immlength = sizeof(shamt);
     hc.immname = "shamt";
@@ -492,10 +484,6 @@ static inline void RiscvEmulatorC_SLLI(
     RiscvEmulatorDisasmPrintIType(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     *(uint32_t *)rd = *(uint32_t *)rd << shamt;
 
@@ -525,7 +513,7 @@ static inline void RiscvEmulatorC_LI(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.imm = (uint32_t)imm;
     hc.immlength = sizeof(imm);
     hc.immissigned = 1;
@@ -535,10 +523,6 @@ static inline void RiscvEmulatorC_LI(
     RiscvEmulatorDisasmPrintIType(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     *(int32_t *)rd = imm;
 
@@ -576,7 +560,7 @@ static inline void RiscvEmulatorC_ADDI16SP(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.imm = (uint32_t)nzimm;
     hc.immissigned = 1;
     hc.immlength = sizeof(nzimm);
@@ -624,7 +608,7 @@ static inline void RiscvEmulatorC_LUI(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.imm = (uint32_t)nzimm;
     hc.immissigned = 1;
     hc.immname = "nzimm";
@@ -634,10 +618,6 @@ static inline void RiscvEmulatorC_LUI(
     RiscvEmulatorDisasmPrintIType(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     *(int32_t *)rd = nzimm;
 
@@ -671,7 +651,7 @@ static inline void RiscvEmulatorC_ShiftRightOperation(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.imm = shamt;
     hc.immlength = sizeof(shamt);
     hc.immname = "shamt";
@@ -702,10 +682,6 @@ static inline void RiscvEmulatorC_ShiftRightOperation(
 #endif
 #endif
 
-    if (rdnum == 0) {
-        return;
-    }
-
     *(uint32_t *)rd = result;
 
 #if (RVE_FEATURE_HOOK == 1 || RVE_FEATURE_DISASM == 1)
@@ -734,7 +710,7 @@ static inline void RiscvEmulatorC_ANDI(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.imm = (uint32_t)imm;
     hc.immlength = sizeof(imm);
     hc.immissigned = 1;
@@ -744,10 +720,6 @@ static inline void RiscvEmulatorC_ANDI(
     RiscvEmulatorDisasmPrintIType(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     *(int32_t *)rd = *(int32_t *)rd & imm;
 
@@ -772,10 +744,6 @@ static inline void RiscvEmulatorC_RTypeOperation(
     const uint8_t rs2num __attribute__((unused)),
     void *rs2,
     const uint8_t variant) {
-
-    if (rdnum == 0) {
-        return;
-    }
 
     // Hoist the load: read both operands once, before dispatching.
     const uint32_t operand1 = *(const uint32_t *)rd;
@@ -822,7 +790,7 @@ static inline void RiscvEmulatorC_RTypeOperation(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.rs2num = rs2num;
     hc.rs2name = RiscvEmulatorGetRegisterSymbolicName(rs2num);
     hc.rs2 = rs2;
@@ -864,7 +832,7 @@ static inline void RiscvEmulatorC_LWSP(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.imm = offset;
     hc.immlength = sizeof(offset);
     hc.immname = "offset";
@@ -875,10 +843,6 @@ static inline void RiscvEmulatorC_LWSP(
     RiscvEmulatorDisasmPrintPlain(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     if (!RiscvEmulatorLoadVirtual(state, memorylocation, rd, sizeof(uint32_t), RVE_SV32_ACCESS_LOAD)) {
         return;
@@ -911,7 +875,7 @@ static inline void RiscvEmulatorC_MV(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.rs2num = rs2num;
     hc.rs2name = RiscvEmulatorGetRegisterSymbolicName(rs2num);
     hc.rs2 = rs2;
@@ -921,10 +885,6 @@ static inline void RiscvEmulatorC_MV(
     RiscvEmulatorDisasmPrintRType(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     *(int32_t *)rd = *(const int32_t *)rs2;
 
@@ -981,7 +941,7 @@ static inline void RiscvEmulatorC_ADD(
     hc.hook = HOOK_BEGIN;
     hc.rdnum = rdnum;
     hc.rdname = RiscvEmulatorGetRegisterSymbolicName(rdnum);
-    hc.rd = rd;
+    hc.rd = &state->reg.x[rdnum];
     hc.rs2num = rs2num;
     hc.rs2name = RiscvEmulatorGetRegisterSymbolicName(rs2num);
     hc.rs2 = rs2;
@@ -991,10 +951,6 @@ static inline void RiscvEmulatorC_ADD(
     RiscvEmulatorDisasmPrintRType(state, &hc);
 #endif
 #endif
-
-    if (rdnum == 0) {
-        return;
-    }
 
     *(int32_t *)rd = *(int32_t *)rd + *(const int32_t *)rs2;
 
@@ -1229,7 +1185,7 @@ static inline void RiscvEmulatorOpcodeCompressed(RiscvEmulatorState_t *state, ui
     }
 
     if (rdnum >= 0) {
-        rd = &state->reg.x[rdnum];
+        rd = (rdnum == 0) ? &state->discard : &state->reg.x[rdnum];
     }
     if (rs1num >= 0) {
         rs1 = &state->reg.x[rs1num];
@@ -1277,7 +1233,7 @@ static inline void RiscvEmulatorOpcodeCompressed(RiscvEmulatorState_t *state, ui
             break;
         case OPCODE16_LUI_ADDI16SP: {
             rdnum = (int8_t)state->instruction.cilui.rd;
-            rd = &state->reg.x[rdnum];
+            rd = (rdnum == 0) ? &state->discard : &state->reg.x[rdnum];
 
             if (rdnum == 2) {
                 RiscvEmulatorC_ADDI16SP(state, (uint8_t)rdnum, rd);
@@ -1343,7 +1299,7 @@ static inline void RiscvEmulatorOpcodeCompressed(RiscvEmulatorState_t *state, ui
             break;
         case OPCODE16_JALR_MV_ADD:
             rdnum = (int8_t)state->instruction.crtype.rd;
-            rd = &state->reg.x[rdnum];
+            rd = (rdnum == 0) ? &state->discard : &state->reg.x[rdnum];
             rs2num = (int8_t)state->instruction.crtype.rs2;
             rs2 = &state->reg.x[rs2num];
 
